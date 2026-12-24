@@ -1,0 +1,2 @@
+# The guide uses byte offsets that must survive Windows checkouts.
+*.pdf binary
