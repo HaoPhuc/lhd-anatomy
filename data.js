@@ -32,7 +32,7 @@
     current: ['Subcooling report', 'Results of the excitation test of the LHD helical coils cooled by subcooled helium, NIFS-864', 'S. Imagawa et al., NIFS', 'https://www.nifs.ac.jp/report/NIFS-864.pdf', '2006', 'The current reached in tests, and why the design current was not reached.'],
   };
   const S = {}; Object.keys(sources).forEach((k, i) => { S[k] = 'S' + (i + 1); });
-  const SOURCES = Object.values(sources).map(([short, title, who, url, date, gives], i) => ({ id: 'S' + (i + 1), short, title, who, url, date, gives, accessed: '2026-12-24' }));
+  const SOURCES = Object.values(sources).map(([short, title, who, url, date, gives], i) => ({ id: 'S' + (i + 1), short, title, who, url, date, gives, accessed: '2026-12-24', ...([S.lawson, S.lawson0, S.w7x].includes('S' + (i + 1)) ? { background: true } : {}) }));
   const GROUPS = [{ id: 'inside', name: 'Plasma and exhaust' }, { id: 'field', name: 'Magnets' }, { id: 'boundary', name: 'Vessels and structure' }, { id: 'heat', name: 'Heating' }];
   const a = 'assumed', d = 'derived', u = 'awaiting', fig = [S.section, a];
   const PARTS = [], SUBMAP = {}, SUBDOCS = {};
@@ -41,7 +41,7 @@
 
   part('plasma', 'Plasma', 'inside', 1, '#a86be0', 'The hot, electrically charged gas has a flattened cross-section. It turns five times the short way round in one trip the long way round, in step with the helical coils.', [
     ['Configuration drawn', 'Magnetic axis at 3.60 m', S.axis], ['Major radius, coil centre', '3.9 m', [S.page, S.overview]], ['Minor radius', '0.6 m on the project page, 0.65 m in 1998', [S.page, S.overview]],
-    ['Plasma volume', '30 m³', S.page], ['Field periods', '10', S.law], ['Rotational transform', '0.3 at the centre, 1.4 at the edge', S.fec10], ['Boundary drawn', 'Traced from the coils, approximate', d],
+    ['Plasma volume', '30 m³', S.page], ['Field periods', '10', S.law], ['Rotational transform', '0.3 at the centre, 1.4 at the edge', S.fec10], ['Boundary drawn', 'Traced from the coils, approximate', d], ['Highest ion temperature', '120 million °C at 1.3 × 10¹⁹ m⁻³', S.best], ['Highest density', '1.2 × 10²¹ m⁻³, at 3 million °C', S.best], ['First plasma', '31 March 1998', S.overview], ['Experiments ended', 'Notice of 25 December 2025', S.end],
   ], 'We traced field lines from the published coils in a vacuum. The drawn surface is the last smooth one. A real plasma adds pressure, which shifts it, and has a ragged edge layer that is not drawn. The violet colour is an illustration.');
   sheet('plasma', 'Plasma boundary', [
     ['Method', 'Vacuum field lines followed around the coils', d], ['Axis found', 'Average radius 3.59 m', d], ['At the coil crossing the midplane', '0.92 m wide, 1.92 m high', d], ['Half a field period on', '1.93 m wide, 0.95 m high', d], ['Published boundary for comparison', '0.89 × 1.86 m and 1.81 × 0.93 m', [S.fil, d]], ['Pressure and plasma current', 'Not included', a],
@@ -69,7 +69,7 @@
   sheet('section', 'Block H-O', [['Turns', '150', S.coils], ['Layers drawn', '6 × 25', a], ['Outer radius of the winding', 'About 1.13 m, read from a figure', [S.coils, a]]], 'O stands for outer. The three blocks can carry different currents, which changes the effective coil radius.');
   sheet('section', 'Top cover', [['Thickness', '104 mm', S.support]], 'The cover sits on the side away from the plasma.');
 
-  const pf = (id, name, what, rows, know) => { part('pf' + id, name, 'field', 2, id === 'IS' ? '#ce8047' : '#eca049', what, rows, know); sheet('pf' + id, 'Winding pack', [['Conductor', 'Niobium–titanium cable in a steel conduit', S.pf], ['Pancakes', '16', S.pf], ['Cooling', 'Forced flow of helium at 4.5 K', S.pf], ['Coil size', { IV: '368 × 473 mm', IS: '320 × 473 mm', OV: '292 × 520 mm' }[id] + ', design of 1993', S.mito]], 'Each ring in the drawing is one flat spiral of conductor. The turns inside it are not drawn.'); };
+  const pf = (id, name, what, rows, know) => { part('pf' + id, name, 'field', 2, id === 'IS' ? '#ce8047' : '#eca049', what, rows, know); sheet('pf' + id, 'Winding pack', [['Conductor', 'Niobium–titanium cable in a steel conduit', S.pf], ['Pancakes', '16', S.pf], ['Cooling', 'Forced flow of helium at 4.5 K', S.pf], ['Coil size', { IV: '368 × 473 mm', IS: '320 × 473 mm', OV: '292 × 520 mm' }[id] + ', design of 1993', S.mito]], 'Each layer in the drawing is a pair of flat spirals of conductor. The turns inside it are not drawn.'); };
   pf('IV', 'Inner vertical coils', 'Two plain rings near the machine axis. With the other poloidal coils they hold the plasma at the right radius.', [['Radius', '1.80 m', [S.section, S.pf]], ['Height', '±0.80 m', S.section], ['Turns per coil', '240', S.pf], ['Rated current', '20.8 kA', S.pf], ['Weight per coil', '16 t', S.pf]], 'Unlike the helical coils, these are flat rings that could be made separately and lowered into place.');
   pf('IS', 'Inner shaping coils', 'Two plain rings above and below the inner part of the shell. They adjust the plasma shape.', [['Radius', '2.82 m', [S.section, S.pf]], ['Height', '±2.00 m', S.section], ['Turns per coil', '208', S.pf], ['Rated current', '21.6 kA', S.pf], ['Weight per coil', '25 t', S.pf]], 'Changing the currents in the three pairs moves the magnetic axis inwards or outwards.');
   pf('OV', 'Outer vertical coils', 'The two largest rings. Together with the other pairs they set where the plasma sits.', [['Radius', '5.55 m', [S.section, S.pf]], ['Height', '±1.55 m', S.section], ['Turns per coil', '144', S.pf], ['Rated current', '31.3 kA', S.pf], ['Weight per coil', '45 t', S.pf]], 'Sources from 1996 and 1998 give 50 t. The size of the winding comes from an earlier design with a radius of 5.65 m, so treat it as approximate.');
@@ -125,8 +125,8 @@
   sheet('ech', 'Mirror arms', [['Shape', 'Illustrative', a]], 'They stand for the mirror drives.');
 
   part('icrf', 'Radio-wave antennas', 'heat', 4, '#b9713a', 'Radio waves at tens of megahertz heat the ions. Pairs of antennas reach in from above and below, close to the plasma.', [
-    ['HAS antennas', 'Ports 3.5-U and 3.5-L', S.icrf], ['FAIT antennas', 'Ports 4.5-U and 4.5-L', S.icrf], ['Usual frequency', '38.47 MHz', S.icrf], ['Frequency range', '25 to 100 MHz', S.icrf], ['Antenna dimensions', null, u],
-  ], 'NIFS lists a plasma held for 54 minutes at 0.5 MW, and one of 48 minutes at 1.2 MW.', 'assumed');
+    ['HAS antennas', 'Ports 3.5-U and 3.5-L', S.icrf], ['FAIT antennas', 'Ports 4.5-U and 4.5-L', S.icrf], ['Usual frequency', '38.47 MHz', S.icrf], ['Frequency range', '25 to 100 MHz', S.icrf], ['Longest plasmas', '54 min at 0.5 MW, 48 min at 1.2 MW', S.best], ['Antenna dimensions', null, u],
+  ], 'The two antennas of a pair face each other across the midplane.', 'assumed');
   sheet('icrf', 'Antenna box', [['Distance to the plasma', 'Illustrative', a]], 'The box shields the back of the antenna.');
   sheet('icrf', 'Current straps', [['HAS', 'Two straps side by side', S.icrf], ['FAIT', 'Two straps one above the other', S.icrf], ['Size', 'Illustrative', a]], 'Alternating current in the straps launches the wave.');
   sheet('icrf', 'Faraday shield', [['Bars drawn', '15', a]], 'The bars let the wanted wave through and keep plasma off the straps.');

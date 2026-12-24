@@ -15,7 +15,7 @@
     oport: (j) => 90 - 36 * (j - 1) - 72,
     tport: [{ id: '1-T', at: 58.3, dir: -1 }, { id: '6-T', at: 156.8, dir: 1 }, { id: '7-T', at: 204, dir: -1 }, { id: '10-T', at: 12, dir: 1 }],
     inner: [1, 3, 4, 6, 8, 9], tangent: 365,
-    cut: [252, 360], // sectors taken away in Cutaway
+    cut: [251, 360], // sectors taken away in Cutaway
     // Inner face of the vessel beside a helical coil, read from the two sections: [away from the centre, along +theta] in cm.
     // out: coil at the outboard midplane, up: coil on top, in: coil at the inboard midplane. Five kinks and curve points
     // between the two corners, listed from the corner on the -theta side to the corner on the +theta side.
@@ -38,7 +38,8 @@
       t.forEach((v, i) => { t[i] = v / l; });
       return { n, t, b: [t[1] * n[2] - t[2] * n[1], t[2] * n[0] - t[0] * n[2], t[0] * n[1] - t[1] * n[0]], o: [H.R * cp, H.R * sp, 0], speed: l };
     },
-    // A point at distance r from the winding centre line, moved `side` across the coil.
+    // A point at distance r from the winding centre line, moved `side` across the coil. Cut at the top of the ring, this
+    // section slopes by 8.6 degrees, against 8 to 10 degrees read off the NIFS section drawing.
     point(c, phi, r = H.a, side = 0) { const f = law.frame(c, phi); return [0, 1, 2].map((i) => f.o[i] + r * f.n[i] + side * f.b[i]); },
   };
   // Vessel section at one toroidal angle: a closed counterclockwise list of [R, Z] of the inner face. `grow` moves the wall outwards.
@@ -88,9 +89,12 @@
     return shape(o, d, e1, e2, a + grow, b + grow, k);
   }
   function shape(o, d, e1, e2, a, b, k = 0, p = 4) {
-    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], rel = (q) => [q[0] - o[0], q[1] - o[1], q[2] - o[2]];
     return { o, d, e1, e2, a, b, k,
-      at(q) { const v = rel(q); if (dot(v, d) <= 0) return 9; const y = dot(v, e2), x = dot(v, e1) - k * y; return (Math.abs(x / a) ** p + Math.abs(y / b) ** p) ** (1 / p); },
+      at(q) {
+        const X = q[0] - o[0], Y = q[1] - o[1], Z = q[2] - o[2]; if (X * d[0] + Y * d[1] + Z * d[2] <= 0) return 9;
+        const y = X * e2[0] + Y * e2[1] + Z * e2[2], x = (X * e1[0] + Y * e1[1] + Z * e1[2] - k * y) / a, x2 = x * x, y2 = y * y / b / b;
+        return p === 4 ? Math.sqrt(Math.sqrt(x2 * x2 + y2 * y2)) : p === 2 ? Math.sqrt(x2 + y2) : (Math.abs(x) ** p + Math.abs(y / b) ** p) ** (1 / p);
+      },
       rim(i, n) { const q = TAU * i / n, C = Math.cos(q), S = Math.sin(q), l = (Math.abs(C) ** p + Math.abs(S) ** p) ** (-1 / p), y = b * S * l, x = a * C * l + k * y; return o.map((v, j) => v + x * e1[j] + y * e2[j]); } };
   }
   function tangential({ at, dir }, grow = 0) {
@@ -109,26 +113,39 @@
 
     // Triangle soup. Every polygon is turned so that its normal points along `out`: a back face seen on screen is a cut.
     function soup() {
-      const pos = [], nor = [];
-      const o = {
-        poly(pts, out, normals) {
-          let n = [0, 0, 0]; for (let i = 0; i < pts.length; i++) { const c = cross3(pts[i], pts[(i + 1) % pts.length]); n = [n[0] + c[0], n[1] + c[1], n[2] + c[2]]; }
-          if (Math.hypot(...n) < 1e-6) return;
-          n = unit3(n); const flip = dot3(n, out) < 0; if (flip) n = n.map((x) => -x);
-          for (let i = 1; i < pts.length - 1; i++) for (const k of flip ? [0, i + 1, i] : [0, i, i + 1]) { pos.push(...pts[k]); nor.push(...(normals ? normals[k] : n)); }
-        },
-        geometry() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return tidy(g); },
+      let pos = new Float32Array(9216), nor = new Float32Array(9216), n = 0;
+      const put = (p, m) => {
+        if (n + 3 > pos.length) { const a = new Float32Array(pos.length * 2), b = new Float32Array(pos.length * 2); a.set(pos); b.set(nor); pos = a; nor = b; }
+        pos[n] = p[0]; nor[n++] = m[0]; pos[n] = p[1]; nor[n++] = m[1]; pos[n] = p[2]; nor[n++] = m[2];
       };
-      return o;
+      return {
+        poly(pts, out, normals) {
+          const a = pts[0]; let x = 0, y = 0, z = 0;
+          for (let i = 1; i < pts.length - 1; i++) {
+            const b = pts[i], c = pts[i + 1], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+            x += uy * vz - uz * vy; y += uz * vx - ux * vz; z += ux * vy - uy * vx;
+          }
+          const l = Math.hypot(x, y, z); if (l < 1e-6) return;
+          const flip = x * out[0] + y * out[1] + z * out[2] < 0, k = (flip ? -1 : 1) / l, flat = normals ? null : [x * k, y * k, z * k];
+          for (let i = 1; i < pts.length - 1; i++) { const p = flip ? i + 1 : i, q = flip ? i : i + 1; put(a, flat || normals[0]); put(pts[p], flat || normals[p]); put(pts[q], flat || normals[q]); }
+        },
+        geometry() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, n), 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor.slice(0, n), 3)); return tidy(g); },
+      };
     }
     // Shared vertices, so that a sector costs a third of its soup.
     function tidy(g) {
-      const p = g.attributes.position.array, n = g.attributes.normal.array, map = new Map(), P = [], N = [], ix = [];
-      for (let i = 0; i < p.length; i += 3) {
-        const key = Math.round(p[i] * 50) + ',' + Math.round(p[i + 1] * 50) + ',' + Math.round(p[i + 2] * 50) + ',' + Math.round(n[i] * 20) + ',' + Math.round(n[i + 1] * 20) + ',' + Math.round(n[i + 2] * 20);
-        let k = map.get(key); if (k === undefined) { k = P.length / 3; map.set(key, k); P.push(p[i], p[i + 1], p[i + 2]); N.push(n[i], n[i + 1], n[i + 2]); } ix.push(k);
+      const p = g.attributes.position.array, n = g.attributes.normal.array, count = p.length / 3, P = [], N = [], ix = new Uint32Array(count);
+      let size = 1; while (size < count * 2) size *= 2;
+      const table = new Int32Array(size).fill(-1), q = new Int32Array(6), keys = [];
+      for (let i = 0; i < count; i++) {
+        let h = 0; for (let k = 0; k < 3; k++) { q[k] = Math.round(p[3 * i + k] * 50); q[k + 3] = Math.round(n[3 * i + k] * 20); }
+        for (let k = 0; k < 6; k++) h = Math.imul(h ^ q[k], 0x9e3779b1) ^ (h >>> 15);
+        let slot = (h >>> 0) & (size - 1), v;
+        while ((v = table[slot]) >= 0) { const w = v * 6; if (keys[w] === q[0] && keys[w + 1] === q[1] && keys[w + 2] === q[2] && keys[w + 3] === q[3] && keys[w + 4] === q[4] && keys[w + 5] === q[5]) break; slot = (slot + 1) & (size - 1); }
+        if (v < 0) { v = P.length / 3; table[slot] = v; keys.push(q[0], q[1], q[2], q[3], q[4], q[5]); P.push(p[3 * i], p[3 * i + 1], p[3 * i + 2]); N.push(n[3 * i], n[3 * i + 1], n[3 * i + 2]); }
+        ix[i] = v;
       }
-      const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setIndex(ix); g.dispose(); return o;
+      const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setIndex(new THREE.BufferAttribute(ix, 1)); g.dispose(); return o;
     }
     function merge(list) {
       const pos = [], nor = [], idx = [];
@@ -147,33 +164,43 @@
       poly.forEach((q, i) => {
         const j = (i + 1) % poly.length, r = poly[j]; if (v[i] >= 0) o.push(q);
         if ((v[i] >= 0) === (v[j] >= 0)) return;
-        const mix = (t) => q.map((a, k) => a.map((x, m) => x + (r[k][m] - x) * t));
-        let a = 0, b = 1; for (let n = 0; n < 18; n++) { const t = (a + b) / 2; if ((f(mix(t)[0]) >= 0) === (v[i] >= 0)) a = t; else b = t; }
-        o.push(mix((a + b) / 2));
+        // Regula falsi on the straight edge: a few evaluations are enough.
+        const [A, An] = q, [B, Bn] = r; let a = 0, b = 1, fa = v[i], fb = v[j], t = 0; const w = [0, 0, 0];
+        for (let n = 0; n < 9; n++) {
+          t = n % 3 === 2 ? (a + b) / 2 : a + (b - a) * fa / (fa - fb); w[0] = A[0] + (B[0] - A[0]) * t; w[1] = A[1] + (B[1] - A[1]) * t; w[2] = A[2] + (B[2] - A[2]) * t;
+          const fv = f(w); if (Math.abs(fv) < 1e-5) break; if ((fv >= 0) === (fa >= 0)) { a = t; fa = fv; } else { b = t; fb = fv; }
+        }
+        o.push([[w[0], w[1], w[2]], [An[0] + (Bn[0] - An[0]) * t, An[1] + (Bn[1] - An[1]) * t, An[2] + (Bn[2] - An[2]) * t]]);
       });
       return o;
     }
     // A thick wall over a grid: inner face, outer face, edges, and the openings cut through both with their rims.
     // pos(u, v, 0 or 1) gives the two faces; level(point, 0 or 1) is negative inside each face and is used for the rims.
     function skin({ us, vs, pos, holes = [], level, crease = () => false, wrapV = false, edges = 'uv', planes = [] }) {
-      const g = soup(), nu = us.length, nv = vs.length, keep = (q) => holes.reduce((p, h) => p.length ? clip(p, (x) => h.at(x) - 1) : p, q);
+      const g = soup(), nu = us.length, nv = vs.length, keep = (q) => near.length ? near.reduce((p, h) => p.length ? clip(p, (x) => h.at(x) - 1) : p, q) : q; let near = holes;
       const P = [0, 1].map((t) => us.map((u) => vs.map((v) => pos(u, v, t))));
       const J = (j) => wrapV ? (j + nv - 1) % (nv - 1) : Math.max(0, Math.min(nv - 1, j)), I = (i) => Math.max(0, Math.min(nu - 1, i));
-      const normal = (t, i, j, side) => { // side: which neighbour cell in v asks, so that corners stay sharp
+      const memo = new Map(), normal = (t, i, j, side) => { const k = ((t * nu + i) * nv + j) * 2 + (side > 0 ? 1 : 0); let v = memo.get(k); if (!v) memo.set(k, v = normal0(t, i, j, side)); return v; };
+      const normal0 = (t, i, j, side) => { // side: which neighbour cell in v asks, so that corners stay sharp
         const c = crease(((j % (nv - 1)) + nv - 1) % (nv - 1)), a = P[t][i][J(c && side > 0 ? j : j - 1)], b = P[t][i][J(c && side < 0 ? j : j + 1)];
         const n = unit3(cross3(sub3(P[t][I(i + 1)][J(j)], P[t][I(i - 1)][J(j)]), sub3(b, a))), out = sub3(P[1][i][J(j)], P[0][i][J(j)]), k = (dot3(n, out) < 0 ? -1 : 1) * (t ? 1 : -1);
         return n.map((x) => x * k);
       };
       const put = (q, out) => { const p = keep(q); if (p.length > 2) g.poly(p.map((x) => x[0]), out, p.map((x) => x[1])); };
+      const reach = holes.map((h) => { const s = h.b * Math.abs(h.k) + h.a; return Math.hypot(s, h.b); });
+      const close = (q, r) => holes.filter((h, i) => { const v = sub3(q, h.o), s = dot3(v, h.d); return Math.hypot(v[0] - s * h.d[0], v[1] - s * h.d[1], v[2] - s * h.d[2]) < reach[i] + r && s > 0; });
       for (const t of [0, 1]) for (let i = 0; i < nu - 1; i++) for (let j = 0; j < nv - 1; j++) {
+        const e = P[t][i][j]; near = holes.length ? close(e, Math.hypot(...sub3(e, P[t][i + 1][j + 1])) + Math.hypot(...sub3(e, P[t][i + 1][j])) + Math.hypot(...sub3(e, P[t][i][j + 1]))) : holes;
         const c = [[i, j, 1], [i + 1, j, 1], [i + 1, j + 1, -1], [i, j + 1, -1]].map(([a, b, s]) => [P[t][a][b], normal(t, a, b, s)]);
-        const out = c[0][1]; put([c[0], c[1], c[2]], out); put([c[0], c[2], c[3]], out);
+        const out = c[0][1];
+        if (near.length) { put([c[0], c[1], c[2]], out); put([c[0], c[2], c[3]], out); } else g.poly(c.map((x) => x[0]), out, c.map((x) => x[1]));
       }
+      near = holes;
       const flat = (a, b, c, d, out) => { const q = keep([a, b, c, d].map((x) => [x, out])); if (q.length > 2) g.poly(q.map((x) => x[0]), out); };
       if (edges.includes('u')) for (const [i, k] of [[0, 1], [nu - 1, nu - 2]]) for (let j = 0; j < nv - 1; j++) flat(P[0][i][j], P[1][i][j], P[1][i][j + 1], P[0][i][j + 1], sub3(P[0][i][j], P[0][k][j]));
       if (edges.includes('v') && !wrapV) for (const [j, k] of [[0, 1], [nv - 1, nv - 2]]) for (let i = 0; i < nu - 1; i++) flat(P[0][i][j], P[1][i][j], P[1][i + 1][j], P[0][i + 1][j], sub3(P[0][i][j], P[0][i][k]));
       for (const h of holes) {
-        const n = 72, hit = (q, t) => { let a = h.from ?? 0, b = h.to ?? 330; for (let i = 0; i < 26; i++) { const m = (a + b) / 2; if (level(q.map((x, k) => x + m * h.d[k]), t) < 0) a = m; else b = m; } return q.map((x, k) => x + a * h.d[k]); };
+        const n = 56, hit = (q, t) => { let a = h.from ?? 0, b = h.to ?? 330; const w = [0, 0, 0]; for (let i = 0; i < 17; i++) { const m = (a + b) / 2; w[0] = q[0] + m * h.d[0]; w[1] = q[1] + m * h.d[1]; w[2] = q[2] + m * h.d[2]; if (level(w, t) < 0) a = m; else b = m; } return q.map((x, k) => x + a * h.d[k]); };
         const ring = seq(n + 1, (i) => { const q = h.rim(i % n, n); return [hit(q, 0), hit(q, 1)]; });
         for (let i = 0; i < n; i++) {
           const [a, b] = ring[i], [d, c] = ring[i + 1], m = a.map((x, k) => (x + c[k]) / 2), axis = dot3(sub3(m, h.o), h.d), out = h.o.map((x, k) => x + axis * h.d[k] - m[k]);
@@ -195,7 +222,7 @@
         const k = (j + 1) % n, e = [profile[k][0] - profile[j][0], profile[k][1] - profile[j][1]], w = area > 0 ? [e[1], -e[0]] : [-e[1], e[0]], l = Math.hypot(...w) || 1;
         const m = [(profile[j][0] + profile[k][0]) / 2, (profile[j][1] + profile[k][1]) / 2], out = sub3(at(us[i], [m[0] + w[0] / l * .1, m[1] + w[1] / l * .1]), at(us[i], m));
         const N = [[i, j], [i + 1, j], [i + 1, k], [i, k]].map(([a, b]) => { let v = crease ? norm(a, b, j) : unit3(sub3(P[a][b], mid[a])); if (dot3(v, out) < 0) v = v.map((x) => -x); return v; });
-        g.poly([P[i][j], P[i + 1][j], P[i + 1][k]], out, [N[0], N[1], N[2]]); g.poly([P[i][j], P[i + 1][k], P[i][k]], out, [N[0], N[2], N[3]]);
+        g.poly([P[i][j], P[i + 1][j], P[i + 1][k], P[i][k]], out, N);
       }
       if (!closed) for (const [i, k] of [[0, 1], [us.length - 1, us.length - 2]]) {
         const out = sub3(mid[i], mid[k]);
@@ -229,14 +256,16 @@
     const turned = (g, deg) => g.clone().rotateZ(deg * DEG);
     const inCut = (deg) => { const q = ((deg % 360) + 360) % 360; return q > D.cut[0] && q < D.cut[1]; };
     const portName = (deg) => { const j = Math.round((18 - deg) / 36); return ((j % 10) + 10) % 10 + 1; };
-    const TIER = { bell: 1130, coils: 820, shell: 470, vessel: -470, shellLow: -760, coilsLow: -960, posts: -1080, base: -1130 };
+    const TIER = { bell: 650, coils: 485, shell: 330, vessel: -440, shellLow: -640, coilsLow: -765, posts: -830, base: -870 };
 
     // Plasma: the traced boundary, turning five times against the winding for each trip round the machine.
     {
-      const pc = piece('plasma', 'Inside the helical coils', { detach: V(0, 0, 40) }), nt = 80, np = 360, P = [], N = [], ix = [];
+      const pc = piece('plasma', 'Inside the helical coils', { detach: V(0, 0, 40) }), nt = 72, per = 32, np = per * 10, P = [], N = [], ix = [];
+      const ring = seq(per, (i) => seq(nt, (j) => boundary(TAU * j / nt, TAU * i / np))); // one field period, then repeated
+      const pt = (i, j) => polar(...ring[(i + np) % per][(j + nt) % nt], TAU * i / np);
       for (let i = 0; i <= np; i++) for (let j = 0; j <= nt; j++) {
-        const f = TAU * i / np, t = TAU * j / nt, e = 1e-3, p = polar(...boundary(t, f), f), a = sub3(polar(...boundary(t + e, f), f), p), b = sub3(polar(...boundary(t, f + e), f + e), p);
-        P.push(...p); N.push(...unit3(cross3(b, a))); if (i < np && j < nt) { const k = i * (nt + 1) + j; ix.push(k, k + nt + 1, k + nt + 2, k, k + nt + 2, k + 1); }
+        P.push(...pt(i, j)); N.push(...unit3(cross3(sub3(pt(i + 1, j), pt(i - 1, j)), sub3(pt(i, j + 1), pt(i, j - 1)))));
+        if (i < np && j < nt) { const k = i * (nt + 1) + j; ix.push(k, k + nt + 1, k + nt + 2, k, k + nt + 2, k + 1); }
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(ix);
       add(pc, g, 'plasma', { sub: 'Plasma boundary' });
@@ -244,7 +273,7 @@
 
     // The two helical coils. One closed loop each: five turns the short way round for one turn the long way.
     const K = D.pack, half = 32, along = (c) => (u, [r, s]) => law.point(c, u, r, s);
-    const can = [[74, -21], [74, 21], [77.5, 28], [84, 32], [112.6, 32], [112.6, -32], [84, -32], [77.5, -28]], lid = [[112.6, -32], [112.6, 32], [121, 32], [123, 30], [123, -30], [121, -32]];
+    const bowl = [[74, 6], [76, 14], [80, 21.5], [88, 28.5], [96, 32], [112.6, 32]], flip = (l) => l.map(([r, q]) => [r, -q]).reverse(), can = [...flip(bowl), ...bowl], lid = [[112.6, -32], [112.6, 32], [121, 32], [123, 30], [123, -30], [121, -32]];
     const SEC = [283.5, 292.5]; // the opened length of coil H1
     for (const c of [0, 1]) {
       const pc = piece('helical', c ? 'Coil H2' : 'Coil H1'), us = c ? span(0, TAU, 600) : span(SEC[1] * DEG, SEC[0] * DEG + TAU, 585), closed = !!c, tone = c ? 'teal' : 'copper';
@@ -255,7 +284,7 @@
     // A short length of coil H1, opened. Its channel, blocks and cover fill the gap left in the sweep above.
     {
       const mid = (SEC[0] + SEC[1]) / 2, n = rad(mid), pc = piece('section', 'Coil H1, facing you', { apart: n.clone().multiplyScalar(330), detach: n.clone().multiplyScalar(30) });
-      const us = span(SEC[0] * DEG, SEC[1] * DEG, 10), ex = (k) => n.clone().multiplyScalar(k), wall = [[74, -21], [74, 21], [77.5, 28], [84, 32], [112.6, 32], [112.6, 26.75], [90, 26.75], [84, 23.5], [78.8, 17], [78.8, -17], [84, -23.5], [90, -26.75], [112.6, -26.75], [112.6, -32], [84, -32], [77.5, -28]];
+      const us = span(SEC[0] * DEG, SEC[1] * DEG, 10), ex = (k) => n.clone().multiplyScalar(k), trough = [[112.6, 26.75], [94, 26.75], [91, 25.2], [86.5, 21.8], [82.4, 17.8], [79, 13.7]], wall = [...can, ...trough, ...flip(trough)];
       add(pc, sweep(wall, us, along(0)), 'copper', { sub: 'Coil can', ex: ex(-36) });
       let r = K.r0, layer = 0;
       for (const [q, [id, count]] of [['H-I', 8], ['H-M', 6], ['H-O', 6]].entries()) {
@@ -266,14 +295,14 @@
       add(pc, sweep(lid, us, along(0)), 'copper', { sub: 'Top cover', ex: ex(92), mode: 'front' });
     }
 
-    // Poloidal coils: three pairs of plain rings, sixteen pancakes high.
+    // Poloidal coils: three pairs of plain rings, eight double pancakes high.
     const TONE = { IV: 'gold', IS: 'bronze', OV: 'gold' }, WORD = { IV: 'inner vertical', IS: 'inner shaping', OV: 'outer vertical' };
     for (const q of D.poloidal) for (const s of [1, -1]) {
-      const pc = piece('pf' + q.id, (s > 0 ? 'Upper ' : 'Lower ') + WORD[q.id], { apart: V(0, 0, s > 0 ? TIER.coils : TIER.coilsLow), detach: V(0, 0, 30 * s) }), h = q.h / 16;
-      const cut = s > 0 && q.id !== 'IV' ? [[0, 252], [252, 360]] : [[0, 360]];
+      const pc = piece('pf' + q.id, (s > 0 ? 'Upper ' : 'Lower ') + WORD[q.id], { apart: V(0, 0, s > 0 ? TIER.coils : TIER.coilsLow), detach: V(0, 0, 30 * s) }), h = q.h / 8;
+      const cut = s > 0 && q.id !== 'IV' ? [[0, D.cut[0]], [D.cut[0], 360]] : [[0, 360]];
       for (const [a, b] of cut) {
-        const o = { sub: 'Winding pack', mode: a ? 'front' : undefined };
-        add(pc, merge(seq(16, (i) => revolve(rect(q.R, s * q.z + (i - 7.5) * h, q.w - 1.2, h - .5, .5), a, b, Math.round((b - a) / 4)))), TONE[q.id], o);
+        const o = { sub: 'Winding pack', mode: a ? 'front' : undefined }, one = revolve(rect(q.R, s * q.z, q.w - 1.2, h - .5, 1), a, b, Math.round((b - a) / 4));
+        add(pc, merge(seq(8, (i) => one.clone().translate(0, 0, (i - 3.5) * h))), TONE[q.id], o);
         add(pc, revolve(rect(q.R, s * q.z, q.w - 3, q.h - 1.4), a, b, Math.round((b - a) / 4)), 'steel2', o);
       }
     }
@@ -316,7 +345,7 @@
     const SH = D.shell, arms = [-1, 1].map((s) => rect(149.5, s * 27, 53, 10));
     const shellHoles = (deg) => portsIn(deg, 7);
     const ribs = (s) => D.poloidal.flatMap((q) => {
-      const z = s * q.z, b = [[q.R - q.w / 2 - 9, z - q.h / 2 - 8], [q.R + q.w / 2 + 9, z - q.h / 2 - 8], [q.R + q.w / 2 + 9, z + q.h / 2 + 8], [q.R - q.w / 2 - 9, z + q.h / 2 + 8]], th = Math.atan2(z, q.R - 390), foot = [-1, 1].map((k) => [390 + 184.5 * Math.cos(th + k * .19), 184.5 * Math.sin(th + k * .19)]);
+      const z = s * q.z, b = [[q.R - q.w / 2 - 9, z - q.h / 2 - 8], [q.R + q.w / 2 + 9, z - q.h / 2 - 8], [q.R + q.w / 2 + 9, z + q.h / 2 + 8], [q.R - q.w / 2 - 9, z + q.h / 2 + 8]], th = Math.atan2(z, q.R - 390), foot = [-1, 1].map((k) => (q.id === 'IV' ? k * .09 : k * .19)).map((k) => [390 + 184.5 * Math.cos(th + k), 184.5 * Math.sin(th + k)]);
       return [-9, 9].map((off) => plate(hull([...b, ...foot]), [rect(q.R, z, q.w + .6, q.h + .6)], 18, off, 4));
     });
     const ribG = { 1: merge(ribs(1)), '-1': merge(ribs(-1)) };
@@ -362,7 +391,7 @@
       add(pc, slab(h, 114, 114, 2, 0, 706.5, 713), 'blue', { sub: 'Port flange' });
     }
     for (let k = 0; k < 10; k++) for (const s of [1, -1]) {
-      const deg = 36 * k, h = { ...hole(deg, s > 0 ? 'U' : 'L'), from: 100, to: 190 }, end = s > 0 ? 358 : 352, n = portName(deg + 18), pc = piece('ports', 'Port ' + ((n % 10) + .5) + (s > 0 ? '-U' : '-L'), { front: inCut(deg || 360) && deg !== 0, apart: drift, detach: V(0, 0, 60 * s) });
+      const deg = 36 * k, h = { ...hole(deg, s > 0 ? 'U' : 'L'), from: 100, to: 190 }, end = s > 0 ? 358 : 352, n = portName(deg + 18), pc = piece('ports', 'Port ' + ((n % 10) + .5) + (s > 0 ? '-U' : '-L'), { front: inCut(deg || 360) && deg !== 0, apart: V(0, 0, s > 0 ? TIER.bell : TIER.base), detach: V(0, 0, 60 * s) });
       add(pc, duct(h, wallOut, [st(h, null, h.a, h.b, 4), st(h, 262, h.a, h.b, 4), st(h, 262, h.a + 12, h.b + 20, 4), st(h, end - 6, h.a + 12, h.b + 20, 4)]), 'steel2', { sub: 'Port duct' });
       add(pc, slab(h, h.a + 22, h.b + 30, 4, h.k, end - 6, end - 1), 'steel', { sub: 'Port duct' }); add(pc, slab(h, h.a + 22, h.b + 30, 4, h.k, end - .5, end + 6), 'blue', { sub: 'Port flange' });
     }
@@ -403,7 +432,13 @@
       add(pc, at(merge([tube(40, 37, s0, s0 + 46), tube(50, 37, s0, s0 + 4), tube(50, 37, s0 + 42, s0 + 46)])), 'steel2', { sub: 'Beam duct' });
       add(pc, at(merge([rod(100, s0 + 46, s0 + 250, 40), tube(106, 100, s0 + 46, s0 + 54), tube(106, 100, s0 + 144, s0 + 150), tube(106, 100, s0 + 242, s0 + 250)])), 'steel', { sub: 'Beam tank' });
       add(pc, at(merge([-1, 1].flatMap((k) => [rod(34, s0 + 250, s0 + 318).translate(0, sources === 'y' ? 48 * k : 0, sources === 'y' ? 0 : 48 * k)]))), 'gold', { sub: 'Ion sources' });
-      add(pc, at(merge([-1, 1].flatMap((k) => [box(14, 120, 0, 0, 0, 0)].slice(1)).concat([-1, 1].map((k) => { const top = -100, foot = D.cryostat.floor; return box(16, 130, top - foot + 24, s0 + 148 + k * 78, 0, (top + foot) / 2 + 6); })))), 'steel2', { sub: 'Stand' });
+      const floor = D.cryostat.floor, foot = [];
+      for (const k of [-1, 1]) {
+        const x = s0 + 148 + 72 * k; foot.push(box(16, 150, 12, x, 0, -108), box(12, 130, 8, x, 0, (floor - 108) / 2));
+        for (const y of [-62, 62]) foot.push(box(14, 14, -114 - floor, x, y, (floor - 114) / 2), box(34, 34, 5, x, y, floor + 2.5));
+      }
+      for (const y of [-62, 62]) foot.push(box(144, 10, 10, s0 + 148, y, -122), box(144, 8, 8, s0 + 148, y, (floor - 108) / 2));
+      add(pc, at(merge(foot)), 'steel2', { sub: 'Stand' });
     }
     for (const [n, id] of [[1, '1-T'], [2, '10-T'], [3, '7-T']]) { const t = D.tport.find((x) => x.id === id), h = tangential(t); injector('Injector ' + n + ', port ' + id, frame(h.o, h.d), 596.5, h.d, 'y'); }
     for (const [n, j] of [[4, 5], [5, 1]]) { const h = hole(D.oport(j), 'O'); injector('Injector ' + n + ', port ' + j + '-O', frame([0, 0, 0], h.d), 713.5, h.d, 'z'); }
@@ -424,7 +459,7 @@
 
     // Ion cyclotron antennas: a pair of loops enters through the upper and the lower port at two places.
     for (const [kind, at0, pos] of [['HAS', 288, '3.5'], ['FAIT', 252, '4.5']]) for (const s of [1, -1]) {
-      const pc = piece('icrf', kind + ', port ' + pos + (s > 0 ? '-U' : '-L'), { front: kind === 'HAS', apart: rad(at0, 280, 130 * s), detach: rad(at0, 40, 40 * s) }), m = new THREE.Matrix4().makeRotationZ(at0 * DEG), put = (g) => g.applyMatrix4(m), y0 = 9 * s;
+      const pc = piece('icrf', kind + ', port ' + pos + (s > 0 ? '-U' : '-L'), { front: true, apart: rad(at0, 280, 130 * s), detach: rad(at0, 40, 40 * s) }), m = new THREE.Matrix4().makeRotationZ(at0 * DEG), put = (g) => g.applyMatrix4(m), y0 = 9 * s;
       const w = kind === 'HAS' ? 40 : 30;
       add(pc, put(box(5, w, 56, 440, y0, s * 36)), 'steel2', { sub: 'Antenna box' });
       add(pc, put(merge(kind === 'HAS' ? [-1, 1].map((k) => box(1.6, 12, 46, 435.2, y0 + 9.6 * k, s * 36)) : [-1, 1].map((k) => box(1.6, 20, 21, 435.2, y0, s * 36 + 12.5 * k)))), 'copper', { sub: 'Current straps' });

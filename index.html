@@ -577,7 +577,7 @@ function plasmaProfile() {
   const { boundary, D } = MachineGeometry, W = 128, H = 48, N = D.helical.M, data = new Uint16Array(W * H * 4);
   for (let i = 0; i < H; i++) {
     const f = 2 * Math.PI * i / H / N, c = Math.cos(N / 2 * f), s = Math.sin(N / 2 * f), centre = 362.5 + 4.5 * Math.cos(N * f), zc = -4.4 * Math.sin(N * f), pts = [];
-    for (let j = 0; j < 720; j++) { const [R, Z] = boundary(j * Math.PI / 360, f), x = (R - centre) * c - (Z - zc) * s, y = (R - centre) * s + (Z - zc) * c; pts.push([Math.atan2(y, x), Math.hypot(x, y)]); }
+    for (let j = 0; j < 240; j++) { const [R, Z] = boundary(j * Math.PI / 120, f), x = (R - centre) * c - (Z - zc) * s, y = (R - centre) * s + (Z - zc) * c; pts.push([Math.atan2(y, x), Math.hypot(x, y)]); }
     pts.sort((a, b) => a[0] - b[0]);
     for (let j = 0, k = 0; j < W; j++) {
       const q = -Math.PI + 2 * Math.PI * (j + 0.5) / W; while (k < pts.length && pts[k][0] < q) k++;
@@ -648,10 +648,10 @@ function plasmaMaterial() {
       tipLight += weight * tip;
     }
     float tipShare = tipLight / max(light, 0.001);
-    float intensity = 1.0 - exp(-0.0032 * light * light);
+    float intensity = 1.0 - exp(-0.0011 * light * light);
     vec3 c = mix(vec3(0.50, 0.20, 0.98), vec3(0.98, 0.42, 0.86), tipShare);
     c = mix(c, vec3(1.0, 0.92, 1.0), intensity * 0.82);
-    float alpha = 1.0 - exp(-0.141 * light);
+    float alpha = 1.0 - exp(-0.105 * light);
     if (blueprint) {
       vec2 dotXY = mod(gl_FragCoord.xy / uDpr, 4.0) - 2.0;
       alpha *= 1.0 - smoothstep(0.6 + intensity, 1.1 + intensity, length(dotXY));
