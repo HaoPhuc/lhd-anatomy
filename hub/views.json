@@ -1,0 +1,5 @@
+{ "name": "lhd", "views": [
+  { "name": "cutaway", "hero": true, "js": "__app.setMode('cut');__app.setPlasma(true);__app.homeView()" },
+  { "name": "exploded", "js": "__app.setMode('explode');__app.setSpread(1);__app.homeView()" },
+  { "name": "coils", "js": "__app.applyLink('#cut=0&hide=vessel,shell,ports,outerVessel,divertor,posts,nbi,ech,icrf,pfIV,pfIS,pfOV');__app.setPlasma(true);__app.homeView()" }
+] }

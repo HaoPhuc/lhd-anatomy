@@ -1,73 +1,137 @@
-# Workbench example in the fusion-machine-anatomy skill
+# LHD · Interactive anatomy
 
-Open **index.html** directly. To create **WEST.html** run `node checks/pack.mjs` before the offline test. This is the WEST example. See [the adaptation guide](../../references/spm1-workspace.md) before using it for another device.
+An offline 3D study of the Large Helical Device (LHD), the heliotron of the National Institute for Fusion Science (NIFS) in Toki, Japan. Open **index.html** in a browser with WebGL. Keep the CSS files, `vendor/`, `data.js` and `machine.js` beside it. **LHD.html** is the same page in one file. Create it with `node checks/pack.mjs`.
 
-# WEST Tokamak · Phase 2
+Nothing has to be installed. Links to sources need internet access. Hand input loads MediaPipe on demand and uses the camera locally. Voice input uses the speech service of the browser, which may send audio off the device. Both start only when you switch them on.
 
-An offline study model of WEST at CEA Cadarache, France. Open **index.html** in a WebGL-enabled browser, keeping the CSS files, `vendor/`, `data.js` and `machine.js` beside it. **WEST.html** contains the same viewer in one portable file. No package install, account, network or server is needed to explore. Published source links need internet access. Optional hand input loads MediaPipe on demand and uses your camera locally. Voice uses the browser speech service, which may send audio off-device. Both require explicit activation. Typed commands work offline.
+Reference only. This model explains how the machine is built up. It is not a construction drawing and gives no operating or maintenance instructions.
 
-The workspace follows MinimaK SPM1 with Colour, Greyscale, Blueprint and Hologram. Use the cube menu to change the appearance. Start with the assembled machine. **Cutaway** opens the front. **Run guide** follows the heat path. **Divertor example** jumps directly to a plasma-facing unit. **Lawson** shows the ignition line and four other machines. WEST has no point there, because no source opened here gives its triple product. **Install** lists the drawn joints with counts from the model, and prints them or saves them as CSV. The joints are illustrative. Unknown values read "Awaiting owner data". **Documentation** downloads the tagged study reference as HTML.
+## What to look at
 
-Reference only. This schematic identifies subsystems. It cannot establish as-built dimensions, tolerances, operating limits, assembly steps or maintenance procedures.
+1. **Cutaway** is the first view. It opens the near vessel, shell and ports. The two helical coils stay whole, because each is one closed loop.
+2. **See the two coils** in the header isolates them. Follow the copper coil with your eye: after one trip round the ring it meets itself again.
+3. **Explode** moves away everything that can be separated. The helical coils cannot, so they stay in the centre. This is the main difference from Wendelstein 7-X, which has 50 separate bent coils.
+4. **Run guide** goes from the two coils to the plain rings, the twisted plasma, the cutaway, Explode and the opened winding.
+5. Choose **Helical coil, opened**, then **Take apart**, to see the cover, the three blocks of 150 turns and the steel can.
+6. **Lawson** shows one published LHD point beside W7-X, JET and TFTR.
 
-## Explore the lower target
+The plasma is drawn for one configuration: **magnetic axis at 3.60 m**, in vacuum.
 
-1. Choose **Cutaway** and switch off **Plasma**. Select **Lower divertor** in the list or pick a visible sector. Choose **Inspect component**.
-2. Select a sector or use the arrows. **Take apart** separates the cooled target, attachments and support plate. The small arrows beside All show the illustrative sequence.
-3. Choose **Inside a PFU** or click a row in the focused sector. Pick any of the 38 plasma-facing units from the selector. The section opens successive layers along the tube. The tungsten, soft copper and CuCrZr tube stay bonded. Select the twisted insert to read its sheet.
-4. Esc returns one level at a time. Done leaves inspection. Choose **All components** to return to the search list. A retained sheet stays with its component until closed with ×.
+NIFS announced on 25 December 2025 that the LHD experiments have ended. The study shows the machine as it was, and does not follow its dismantling or storage.
 
 ## Controls
 
 | Action | Mouse, touch or keyboard |
 | --- | --- |
-| Orbit | Drag, or focus the canvas and press the arrow keys |
-| Pan | Right-drag, Shift-drag or Shift with arrows |
-| Zoom | Wheel, pinch or + and − |
-| Frame | Home icon or 0 |
-| Find and inspect | / to search, select then I, double-click, or the arrow in the list |
-| Vacuum vessel | H or the eye beside Cutaway hides or restores the wall without moving the camera. Shared links remember this setting. |
+| Orbit | Drag, or focus the picture and press the arrow keys |
+| Pan | Right-drag, Shift-drag, or Shift with the arrow keys |
+| Zoom | Wheel, pinch, or + and − |
+| Home view | Home icon or 0 |
+| Find a part, value or source | / |
+| Inspect | Double-click, the arrow in the list, or select and press I |
+| Cutaway | C |
+| Explode, and its spread | E, then [ and ] |
 | Plasma | P in Cutaway |
-| Explode and spread | E and [ or ] |
-| Cycle pieces | Comma and period |
-| Ghost other parts | G |
-| Take apart | T for the lower target or illustrative ports |
-| Sheets while inspecting | Click a sub-part to open its sheet. S shows or hides all sheets, L tidies them, Z zooms to a sub-part |
-| Voice, hand control | V, X |
-| Follow a connection | Use the link in the record. Backspace returns to the previous inspection |
-| Share | Copy link. Local file links work on machines with the same path. For web links serve the static files together |
-| Phone | Scroll down for the record. Diagram returns to the same view |
+| Outer cryostat | H, or the eye beside Cutaway |
+| Next and previous piece | Period and comma |
+| Ghost the other parts | G |
+| Take apart | T, for the opened helical coil |
+| Keep a sheet beside the part | Click a sub-part. Click again to close it |
+| Show or hide the kept sheets | S |
+| Zoom to the sub-part | Z, or the target on its sheet |
+| Magnifier | L while a part is inspected |
+| Go back one level | Esc, and Backspace after following a connection |
+| Install sheets | Install in the header. Print or save as PDF, or download a CSV file |
+| Text size | Settings, up to 2× |
+| Share the view | Copy link |
 
-## What the sources establish
+The cube menu changes the appearance: Colour, Greyscale, Blueprint or Hologram.
 
-The model represents the 2021 full tungsten lower target. [CEA’s installation report](https://irfm.cea.fr/2021/09/west-s-habille-en-monobloc/) gives 456 units with 35 monoblocks each. The 12 sectors and 38 units per sector follow [the WEST research plan](https://irfm.cea.fr/wp-content/uploads/2024/12/WEST_research_plan_v1_2015_02-1.pdf#page=107). Earlier test articles have a different projected total. The sheet distinguishes the qualification dimensions from the tapered drawing.
+## Evidence
 
-Open Sources for the complete ledger and omissions. Select a published tag to open the corresponding document. Derived values include their arithmetic. Assumed values describe this drawing. Awaiting owner data denotes a gap. The plasma is a representative boundary, not a discharge simulation. Azimuths increase counterclockwise from the drawing’s +X axis viewed from above. They do not identify survey datums or official sector numbers.
+Every value has a tag. A source number (S1, S2, …) opens the document. **Derived** values show their arithmetic. **Assumed** values are drawing choices, or were read off a figure when a source stands beside the tag. **Awaiting owner data** means that no opened document gives the value. The source list is in `data.js` and under **Sources** on the page.
 
-The exterior is opened for study. The central stack, four external copper bands, six port assemblies, interfaces and mounting details are illustrative. Shields, iron return limbs, diagnostics and most plant services are omitted. The sector view uses simple outer surfaces. The single-unit view replaces these with bored solids and a longitudinal cutaway. Colours identify parts.
+| Drawn from published numbers | Schematic, or read off a drawing |
+| --- | --- |
+| Path of both helical coils: the winding law with l = 2, m = 10, α = 0.1, 3.9 m and 0.975 m | Depth and rounded bottom of the coil can |
+| 450 turns in 3 blocks of 150 and in 20 layers, conductor 12.5 × 18.0 mm | How many layers belong to each block |
+| Radius, position, section height, turns and weight of the six poloidal coils | Their section width: a design of 1993. Their insides |
+| Vessel wall 15 mm thick, 3.2 m outer circle | Vessel outline: read from two drawn sections, interpolated between them |
+| Shell 100 mm thick | Coil arms, ribs and openings of the shell |
+| Cryostat radius, wall thickness and well | Dome curve, base frames, and the 80° front opening |
+| Angles and names of the ports of the plasma vessel | Their flanges. Diagnostics and pumps are not drawn |
+| Which port each heating system uses | Size and shape of injectors, launchers and antennas |
+| Ten folded support posts, 700 × 820 mm, 1150 mm high | Their plates |
+| Plasma: traced by us from the coils, **approximate** | Plasma colour. The ragged edge layer is not drawn |
+| Graphite divertor along the four legs | Number, size and exact line of the tiles |
 
-## Maintain the model
+Points to know when you use a number:
 
-- `data.js` holds the evidence, sources, part records, glossary, connections, sheets, Lawson chart (`LAWSON`) and Install text (`INSTALL`). For a new device, replace both and read [the shared feature set](../../references/shared-features.md).
-- `MACHINE_DOCS.VESSEL_VIEW` in `data.js` names the enclosure parts. Use `{ label: 'Outer vessel', parts: ['outerVessel'] }` for a drawn cryostat with that ID. Use `null` if no enclosure is drawn. This example labels the vacuum vessel because the cryostat is omitted.
-- `machine.js` builds the geometry in centimetres, with Z up. Angle and dimensional approximations are identified in the code and records.
-- `index.html` owns the camera, ink and lighting passes, interactions, links and window.__app.
-- For a new device, replace the header SVG (`.coil-mark`), embedded tab icon and overview (`magnetDrawing` and its SVG viewBox). Adapt the artwork checks in `checks/west.js` and `checks/workspace.js` to the new geometry.
-- The WEST example draws an illustrative pink edge with extra light near the lower divertor. For a different machine, follow the [plasma appearance guide](../../references/rendering.md#plasma-appearance). Adapt `plasmaMaterial()` and the WEST-specific pixel checks in `checks/plasma.js` together.
-- `workspace.css` supplies the MinimaK layout. `west.css` adapts its inspector and technical sheets. `fonts.css` embeds Archivo and Red Hat Mono with their OFL licences.
-- `vendor/` contains Three.js r160 and the MIT licence.
-- `node checks/pack.mjs` regenerates the portable copy from the source files.
+- **Plasma boundary.** `tools/boundary.mjs` follows vacuum field lines around the coils and keeps the last closed surface. There is no plasma pressure in it. The trace uses a coil radius of 1.000 m, as in the public filament file, because that file belongs to its currents. The coils are drawn at 0.975 m, as in the coil papers. The result is about 3 to 7 % larger than a published boundary for the same coil set.
+- **Vessel gap.** The plasma comes within about 2 cm of the drawn vessel wall. Both outlines are approximate there.
+- **Vessel volume.** The drawn vessel holds about 121 m³ without its ports. The published 200 m³ does not say what it includes.
+- **Lawson point.** A very dense, fairly cool plasma: 5 × 10²⁰ m⁻³, 0.47 keV, 0.22 s. The survey took the ion density from the electron density. The highest temperatures of LHD belong to other plasmas.
 
-### Check locally
+### Where sources disagree
 
-Use Node 18 or newer and Chrome, Chromium or Edge. Run one suite at a time without editing the files during a run. In PowerShell 7 or a POSIX shell, run the following from the project folder. Use UTF-8 output for the gate JSON.
+| Item | Values | On the page |
+| --- | --- | --- |
+| Minor radius of the helical coils | 0.975 m in papers, 1.000 m in the public filament file | Coils 0.975 m, trace 1.000 m, both stated |
+| Port of beam injector 5 | 10-O in the text of the guide, 1-O in its drawing and in the port drawing | 1-O, with a note |
+| Height of the cryostat | 8.8 m to the dome, 9.1 m overall | Both |
+| Volume of the cryostat | 580 m³ and 900 m³ | Both |
+| Weight of one outer poloidal coil | 45 t and 50 t | Both |
+| Mass of the cold parts | 822 t and 850 t | Both |
+| Magnetic axis | 3.75 m in early papers, 3.60 m in later work | 3.60 m drawn |
+
+## Open data gaps
+
+- The vessel outline between the two published sections.
+- Number, size and exact position of the divertor tiles, and the layout of the first wall panels.
+- Final section width of the poloidal coils, their leads and joints.
+- How the 20 layers divide into the three blocks.
+- Dimensions of the antennas, launcher mirrors and beam injectors.
+- Bolts, seals, lifting points and procedures. Install shows them as "Awaiting owner data".
+- Shot number behind the Lawson point.
+
+## Files
+
+| File | Content |
+| --- | --- |
+| `data.js` | Sources, values, part records, guide, Lawson chart, glossary, omissions |
+| `machine.js` | Geometry in centimetres, Z up |
+| `index.html` | Viewer: camera, drawing passes, interaction, links, test API `window.__app` |
+| `workspace.css`, `device.css`, `fonts.css` | Layout, adaptations, embedded Archivo and Red Hat Mono (OFL) |
+| `vendor/` | Three.js r160 with its MIT licence |
+| `tools/` | Magnetic field of the coils, and the trace of the plasma boundary |
+| `checks/` | Data check, geometry check, browser checks, packer |
+| `hub/` | Entry and transparent pictures for the Fusion Anatomy Hub |
+
+## Checks
+
+You need Node 22 or newer and Chrome, Chromium or Edge. Run one browser suite at a time and do not edit files during a run.
 
 ```sh
-node checks/check-data.mjs data.js --cite-file index.html --cite-file data.js --release
+node checks/check-data.mjs data.js --cite-file index.html --release
+node checks/geometry.mjs
 node checks/check.mjs . checks/smoke.json out/smoke
 node checks/check.mjs . checks/parity.json out/parity
-node checks/gate/matrix.mjs --themes lab,greyscale,blueprint,dark --states "home;cut:A.setMode('cut');plasma:A.inspect('plasma');inspect:A.inspect('lower');apart:A.setApart(true);unit:A.setUnit(19)" --links "#part=lower&piece=sector-at-300&unit=19&sheets=cooling-tube;#part=ports&apart=1&step=2;#hide=vessel&cut=0&theme=dark" > out/gate.json
+node checks/gate/matrix.mjs --states checks/gate/states.json --links "#part=section&apart=1;#part=section&apart=1&step=2;#part=section&apart=1&sheets=block-h-m,coil-can;#hide=outerVessel&theme=dark;#explode=1;#install=kit;#install=section" > out/gate.json
 node checks/check.mjs . out/gate.json out/gate
 node checks/pack.mjs
 node checks/check.mjs . checks/offline.json out/offline
 ```
+
+`checks/geometry.mjs` needs no browser. It writes the winding law out again from the paper and compares both drawn coils with it. It also checks that no coil cuts through the vessel, that the plasma stays inside the vessel and turns with the coils, that nothing stands in a port, and that the main sizes printed on the page match the model.
+
+`parity.json` tests the features that every machine of the hub shares. Its three files come from the hub's workbench, so do not edit them here.
+
+Set `CHECK_FLAGS=--use-angle=d3d11` on Windows to use the graphics card. In Windows PowerShell 5.1, write the matrix output with `| Out-File -Encoding ascii out/gate.json`. `node hub/render.mjs` makes the hub pictures again. It also needs Python with Pillow.
+
+## Publish
+
+The folder is the site. Any static host works, also under a subfolder. There is no build command. Hand and voice input need HTTPS.
+
+## Credits
+
+Three.js: MIT. Archivo and Red Hat Mono: OFL. Details are in [THIRD-PARTY.md](THIRD-PARTY.md). This project is independent of NIFS.

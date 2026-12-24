@@ -65,7 +65,7 @@
       },
       "specs": [
         ["Major radius", "3.9 m"],
-        ["Magnetic field", "3 T"],
+        ["Magnetic field", "3 T, specification"],
         ["Helical coils", "2, with 450 turns each"],
         ["Plasma volume", "30 m³"]
       ],
