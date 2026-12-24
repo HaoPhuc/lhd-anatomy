@@ -284,14 +284,14 @@
     {
       const mid = (SEC[0] + SEC[1]) / 2, n = rad(mid), pc = piece('section', 'Coil H1, facing you', { detach: n.clone().multiplyScalar(30) });
       const us = span(SEC[0] * DEG, SEC[1] * DEG, 10), ex = (k) => n.clone().multiplyScalar(k), trough = [[112.6, 26.75], [94, 26.75], [91, 25.2], [86.5, 21.8], [82.4, 17.8], [79, 13.7]], wall = [...can, ...trough, ...flip(trough)];
-      add(pc, sweep(wall, us, along(0)), 'copper', { sub: 'Coil can', ex: ex(-36) });
+      add(pc, sweep(wall, us, along(0)), 'copper', { sub: 'Coil can' });
       let r = K.r0, layer = 0;
       for (const [q, [id, count]] of [['H-I', 8], ['H-M', 6], ['H-O', 6]].entries()) {
         const list = [];
         for (let i = 0; i < count; i++, layer++) { const m = K.layers[layer]; for (let j = 0; j < m; j++) list.push(sweep(rect(r + K.h / 2, (j - (m - 1) / 2) * (K.w + K.dw), K.h, K.w), us.filter((_, k) => k % 2 === 0), along(0))); r += K.h + K.dh; }
-        r += K.gap; add(pc, merge(list), ['bronze', 'gold', 'bronze'][q], { sub: 'Block ' + id, ex: ex(8 + 24 * q) });
+        r += K.gap; add(pc, merge(list), ['bronze', 'gold', 'bronze'][q], { sub: 'Block ' + id, ex: ex(44 + 24 * q) });
       }
-      add(pc, sweep(lid, us, along(0)), 'copper', { sub: 'Top cover', ex: ex(92), mode: 'front' });
+      add(pc, sweep(lid, us, along(0)), 'copper', { sub: 'Top cover', ex: ex(128), mode: 'front' });
     }
 
     // Poloidal coils: three pairs of plain rings, eight double pancakes high.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // matrix.mjs: writes the acceptance matrix as a scenarios file for scripts/check.mjs. It runs the gate suites
-// (common.js, layout.js, contrast.js, provenance.js) at the window sizes the SPM1 project ended up checking, for each
+// (common.js, layout.js, contrast.js, provenance.js) at the window sizes the reference project ended up checking, for each
 // theme you ship, plus phones with touch, motion on, deep links and the data-against-scene checks.
 //
 //   node scripts/matrix.mjs [--quick] [--states "home;inspect:A.inspect('windows');apart:A.setApart(true)"]
@@ -19,7 +19,7 @@
 //   --drawn-elsewhere plasma,field-lines --numbered-ok (the machine numbers its pieces officially, e.g. ITER sectors)
 //   --exempt <file.json> ([{ "check": "regex", "reason": "why it is intended" }]: a matching FAIL prints as WARN)
 //   --sizes 1440x900,390x844
-// Cost: on the starter a scenario takes a few seconds; on the SPM1 page about 15 s with a laptop GPU, so the full
+// Cost: on the starter a scenario takes a few seconds; on the reference page about 15 s with a laptop GPU, so the full
 // matrix for one theme (about 15 scenarios, 25 with a text-size setting) takes 4 to 8 minutes there, several times that
 // on a software renderer. Every extra theme adds 10 to 20 scenarios. Use --quick while iterating. Run one matrix at a
 // time: suites run in parallel produced 189 false failures in the example.
