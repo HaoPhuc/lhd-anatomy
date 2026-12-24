@@ -1,5 +1,5 @@
 {
-  "entry": "WEST.html",
+  "entry": "LHD.html",
   "localFile": true,
   "scenarios": [
     {
@@ -18,7 +18,7 @@
         {
           "jsFile": [
             "common.js",
-            "west.js"
+            "lhd.js"
           ]
         }
       ]

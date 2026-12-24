@@ -63,7 +63,7 @@
   part('section', 'Helical coil, opened', 'field', 1, '#cc6637', 'A short length of coil H1 is opened so that you can see how it is built. The 450 turns lie in three blocks inside a steel can.', [
     ['Turns', '3 × 150 = 450', S.coils], ['Layers', '20', S.wind], ['Conductor', '12.5 × 18.0 mm', S.coils], ['Design current', '13.0 kA, 5.85 MA per coil', S.coils], ['Highest current reached', '11.67 kA, average of the blocks', S.current], ['Magnetic energy, highest operated', '0.77 GJ', S.fec10], ['Cooling', 'Pool of liquid helium', S.guide], ['Conductor joints', '32', S.guide], ['Length opened', 'About 1.1 m, drawing choice', a],
   ], 'The opening exists only in this drawing. The real coil has no removable length. The design current was not reached because warm spots could spread through the winding at around 11 kA.', 'spec');
-  sheet('section', 'Coil can', [['Material', 'SUS316 stainless steel', S.coils], ['Side wall', '52.5 mm', S.support], ['Bottom drawn', '48 mm', a]], 'The rounded bottom faces the plasma.');
+  sheet('section', 'Coil can', [['Material', 'SUS316 stainless steel', S.coils], ['Side wall', '52.5 mm', S.support], ['Bottom drawn', '50 mm', a]], 'The rounded bottom faces the plasma.');
   sheet('section', 'Block H-I', [['Turns', '150', S.coils], ['Layers drawn', '8, getting narrower towards the plasma', a], ['Inner radius of the winding', 'About 0.80 m, read from a figure', [S.coils, a]]], 'I stands for inner. The number of layers in each block was not found. The drawing splits 20 layers so that every block has 150 turns.');
   sheet('section', 'Block H-M', [['Turns', '150', S.coils], ['Layers drawn', '6 × 25', a]], 'M stands for middle.');
   sheet('section', 'Block H-O', [['Turns', '150', S.coils], ['Layers drawn', '6 × 25', a], ['Outer radius of the winding', 'About 1.13 m, read from a figure', [S.coils, a]]], 'O stands for outer. The three blocks can carry different currents, which changes the effective coil radius.');
@@ -197,12 +197,12 @@
     help: [
       ['What is special here', 'Follow the copper coil with your eye. It never ends: after one trip round the ring it meets itself again. The teal coil does the same, half a turn away.'],
       ['Cutaway', 'Removes the near vessel, shell and ports. The helical coils stay whole, because they are one piece each.'],
-      ['Explode', 'Lifts away everything that can be separated. The two helical coils stay in the centre with the plasma inside them.'],
+      ['Explode', 'Lifts away everything that can be separated. The two helical coils cannot be separated, so they stay in the centre.'],
       ['Where the numbers come from', 'Each value has a tag. S plus a number opens a source. Derived means our arithmetic. Assumed means a drawing choice. Awaiting means that no source gives it.'],
     ],
     keyRefs: [S.page, S.law, S.best],
     key: [['helical', 'Coils', 'Helical coils'], ['helical', 'Field periods, m', 'Field periods'], ['plasma', 'Major radius, coil centre', 'Major radius'], ['helical', 'Field at the plasma', 'Magnetic field']],
-    overview: { model: 'Large Helical Device', kind: 'Heliotron with superconducting coils', maker: 'NIFS, Toki, Japan · 1998 to 2025', intro: 'Two endless coils spiral around the plasma and twist the magnetic field. LHD needs no large plasma current, unlike a tokamak, and no set of separate bent coils, unlike W7-X. NIFS announced the end of the experiments in December 2025.', refs: [S.end, S.law, S.w7x], link: ['See the two coils', '#part=helical'] },
+    overview: { model: 'Large Helical Device', kind: 'Heliotron with superconducting coils', maker: 'NIFS, Toki, Japan · 1998 to 2025', intro: 'Reference only. Two endless coils spiral around the plasma and twist the magnetic field. LHD needs no large plasma current, unlike a tokamak, and no set of separate bent coils, unlike W7-X. NIFS announced the end of the experiments in December 2025.', refs: [S.end, S.law, S.w7x], link: ['See the two coils', '#part=helical'] },
     guide: {
       lead: 'Follow the field from the coils to the plasma. The steps show what makes a heliotron different from W7-X and from a tokamak.',
       steps: [
@@ -210,7 +210,7 @@
         { title: 'Add the plain rings', text: 'Three pairs of poloidal coils set the position of the plasma. They are flat circles. W7-X takes another way: 50 separate bent coils make its field.', refs: [S.pf, S.w7x], mode: 'full', hide: ['vessel', 'shell', 'ports', 'outerVessel', 'divertor', 'posts', 'nbi', 'ech', 'icrf', 'plasma'] },
         { title: 'The plasma twists with the coils', text: 'Where a coil passes the outside of the ring, the plasma stands upright. Half a field period later, 18° on, it lies flat.', refs: [S.law], mode: 'full', plasma: true, hide: ['vessel', 'shell', 'ports', 'outerVessel', 'divertor', 'posts', 'nbi', 'ech', 'icrf', 'pfIV', 'pfIS', 'pfOV'] },
         { title: 'See how it fits together', text: 'Cutaway opens the shell and the twisted vessel. The coils lie in two grooves outside the vessel wall.', refs: [S.section], mode: 'cut', plasma: true },
-        { title: 'What can come apart', text: 'In Explode the rings, shell and vessel move away. The two helical coils run around the whole ring, so they stay with the plasma.', refs: [S.wind], mode: 'explode', plasma: true },
+        { title: 'What can come apart', text: 'In Explode the rings, shell and vessel move away. The two helical coils run around the whole ring as one piece each, so they stay in the centre.', refs: [S.wind], mode: 'explode' },
         { title: 'Open the winding', text: 'One short length of coil H1 is opened. The cover, three blocks of 150 turns and the steel can move apart.', refs: [S.coils, S.guide], mode: 'full', inspect: 'section', apart: true },
       ],
     },

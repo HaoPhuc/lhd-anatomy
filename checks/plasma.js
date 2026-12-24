@@ -1,4 +1,4 @@
-// WEST fixture. Adapt the hue and emission regions to the target discharge.
+// The drawn plasma must show, in every theme and in every mode that keeps it.
 const plasma = A.piecesOf.get('plasma')[0].children[0];
 A.setMode('explode');
 await settle();
@@ -22,10 +22,10 @@ function checkGlow(theme) {
   let pink = 0, bright = 0;
   for (let i = 0; i < rgba.length; i += 4) {
     const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
-    if (r > 125 && r - g > 43 && r - b > 18 && b - g > 15) pink++;
+    if (r > 90 && b > 110 && r - g > 30 && b - g > 40) pink++;
     if (r > 187 && b > 177 && Math.min(b, r) - g > 8) bright++;
   }
-  ok(pink > 500 && bright > 100, theme + ' shows WEST pink emission and pale highlights (' + pink + ', ' + bright + ')');
+  ok(pink > 500 && bright > 100, theme + ' shows violet emission and pale highlights (' + pink + ', ' + bright + ')');
 }
 checkGlow('Colour');
 for (const theme of ['greyscale', 'blueprint', 'dark', 'lab']) {

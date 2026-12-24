@@ -74,4 +74,19 @@ const cache = new Map(), wall = (phi, grow) => { const q = Math.round(phi / DEG 
   out = n = 0; for (const m of meshes('ech')) for (const p of points(m)) { const rm = Math.hypot(R(p) - 390, p[2]); n++; if (rm < 158 ? depth([R(p), p[2]], wall(Math.atan2(p[1], p[0]), 0)) < 0 : !ducts.some(([h]) => h.at(p) < 1)) out++; } ok(out === 0, `ech: all ${n} points are inside the vessel or a port` + (out ? ` (${out} are not)` : ''));
   let cross = 0; const boxes = D.poloidal; for (const p of ['helical', 'vessel']) for (const m of meshes(p)) for (const q of points(m, 5)) if (boxes.some((c) => Math.abs(R(q) - c.R) < c.w / 2 && Math.abs(Math.abs(q[2]) - c.z) < c.h / 2)) cross++; ok(cross === 0, 'poloidal coils: clear of the helical coils and the vessel');
 }
+// 6. Every mesh as drawn: it has triangles, they agree with their normals, and none crosses the inside of the vessel.
+{
+  const empty = [], against = [], a = new THREE.Vector3(), b = a.clone(), c = a.clone(), n = a.clone(), t = a.clone(); let cross = 0, total = 0;
+  for (const pc of pieces) for (const m of pc.children) {
+    const g = m.geometry, p = g.attributes.position, N = g.attributes.normal, ix = g.index, count = ix ? ix.count : p.count, name = pc.userData.part + ' ' + m.userData.sub; let flip = 0;
+    if (!count) { empty.push(name); continue; }
+    for (let i = 0; i < count; i += 3) {
+      const j = [0, 1, 2].map((k) => ix ? ix.getX(i + k) : i + k); a.fromBufferAttribute(p, j[0]); b.fromBufferAttribute(p, j[1]); c.fromBufferAttribute(p, j[2]); total++;
+      if (pc.userData.part === 'vessel') { t.copy(a).add(b).add(c).divideScalar(3); if (depth([Math.hypot(t.x, t.y), t.z], wall(Math.atan2(t.y, t.x), 0)) > 2.5) cross++; }
+      n.set(0, 0, 0); for (const k of j) n.add(t.fromBufferAttribute(N, k)); b.sub(a); c.sub(a); if (b.cross(c).dot(n) < 0) flip++;
+    }
+    if (flip) against.push(`${name} ${flip}`);
+  }
+  ok(!empty.length, 'meshes: none is empty ' + [...new Set(empty)].join(', ')); ok(!against.length, `meshes: all ${total} triangles face the way they are lit ` + [...new Set(against)].join(', ')); ok(!cross, `vessel: no wall triangle crosses the inside (${cross})`);
+}
 console.log(bad ? `== ${bad} FAIL` : '== all geometry checks passed'); process.exit(bad ? 1 : 0);

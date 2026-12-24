@@ -7,9 +7,9 @@
  fill:none;stroke:var(--art-line, #a4d8ff);stroke-width:6;
  mask-image:linear-gradient(to left,#000 76%,transparent);
 }
-#inspPanel .winding circle{vector-effect:non-scaling-stroke;stroke-width:1}
-#inspPanel .winding .stack,#inspPanel .winding .bands{stroke:var(--art-accent, #6adaee);stroke-width:10}
-#inspPanel .winding .stack ellipse{opacity:1}
+#inspPanel .winding .coil{stroke:var(--art-coil, var(--art-accent, #e08a52));stroke-width:34;stroke-linecap:round}
+#inspPanel .winding .two{stroke:var(--art-two, var(--art-line, #35b3a6))}
+#inspPanel .winding .ring{stroke-width:12;opacity:.7}
 @media(max-width:960px){#inspPanel .winding{top:3px;height:80px;width:min(38%,136px)}}
 #card .triad {background:#0e1118de;border:1px solid #ffffff24;border-radius:50%;pointer-events:auto}
 #triad [data-view]{cursor:pointer;pointer-events:all}
@@ -30,8 +30,7 @@
 }
 #plasmaSwitch{padding:0 10px;border:0;border-radius:7px;background:none;color:var(--muted)}
 #plasmaSwitch[aria-checked=true]{color:#dcc2ff;background:#a868e622}
-#unitNum,#dialog button,#inspBody button:not(.term),#bLegend{background:#ffffff0b;border:1px solid var(--edge);color:var(--ink);font:500 13px/1.25 var(--sans);border-radius:7px;padding:7px 11px;cursor:pointer}
-#unitNum{background:#1b222c}
+#dialog button,#inspBody button:not(.term),#bLegend{background:#ffffff0b;border:1px solid var(--edge);color:var(--ink);font:500 13px/1.25 var(--sans);border-radius:7px;padding:7px 11px;cursor:pointer}
 #record .made[aria-pressed=true]{color:var(--hi-text);background:#1c2330}
 #dialog .primary,#inspBody .primary{background:var(--hi);color:#15110c;border:0;font-weight:600}
 #inspBody .rhead>button:first-child{background:none;color:var(--hi-text);border:0;padding-left:0}
@@ -131,7 +130,7 @@ dialog header{display:flex;align-items:center;justify-content:space-between;font
 :root.greyscale #plasmaSwitch[aria-checked=true]{color:#60143b;background:#ffcae2}
 :root.blueprint #plasmaSwitch[aria-checked=true]{color:#eef4ff;background:#ffffff28}
 :root.holo #plasmaSwitch[aria-checked=true]{color:#ffd4f0;background:#e84fa038}
-#unitNum,#dialog button,#inspBody button:not(.term),#bLegend{background:var(--tool-bg,#ffffff0b)}
+#dialog button,#inspBody button:not(.term),#bLegend{background:var(--tool-bg,#ffffff0b)}
 #record .made[aria-pressed=true]{background:var(--hi-tint,#1c2330);border-color:var(--hi-line,var(--hi))}
 #dialog .primary,#inspBody .primary{background:var(--primary,var(--hi));color:var(--on-primary,#15110c)}
 #inspBody .part-tile{background:var(--tile-bg,#191f29)}

@@ -59,12 +59,11 @@
     o.push(p[12]); return o;
   }
   function section(phi, grow = 0) {
-    const sides = [];
+    const sides = []; // always coil H1 first, so that point number j stays on the same side from one angle to the next
     for (let c = 0; c < H.L; c++) {
       const q = law.theta(c, phi), C = Math.cos(q), S = Math.sin(q);
-      sides.push({ q: ((q % TAU) + TAU) % TAU, p: smooth(wallAt(q)).map(([n, s]) => [n * C - s * S, n * S + s * C]) });
+      sides.push({ p: smooth(wallAt(q)).map(([n, s]) => [n * C - s * S, n * S + s * C]) });
     }
-    sides.sort((a, b) => a.q - b.q);
     let out = [];
     sides.forEach((s, k) => {
       out.push(...s.p);
@@ -241,8 +240,8 @@
     }
     const circle = (x, y, r, n = 24) => seq(n, (i) => [x + r * Math.cos(TAU * i / n), y + r * Math.sin(TAU * i / n)]);
     function hull(pts) { const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = (l) => { const h = []; for (const q of l) { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (q[1] - h.at(-2)[1]) - (h.at(-1)[1] - h.at(-2)[1]) * (q[0] - h.at(-2)[0]) <= 0) h.pop(); h.push(q); } h.pop(); return h; }; return [...half(p), ...half(p.reverse())]; }
-    // A frame with x along `d` and z up as far as possible.
-    function frame(o, d) { const x = V(...d).normalize(), y = V(0, 0, 1).cross(x).normalize(), z = x.clone().cross(y); return new THREE.Matrix4().makeBasis(x, y, z).setPosition(V(...o)); }
+    // A frame with x along `d` and z up as far as possible (outwards when `d` is vertical).
+    function frame(o, d) { const x = V(...d).normalize(), y = (Math.abs(x.z) > .999 ? V(1, 0, 0) : V(0, 0, 1)).cross(x).normalize(), z = x.clone().cross(y); return new THREE.Matrix4().makeBasis(x, y, z).setPosition(V(...o)); }
     const box = (x, y, z, X = 0, Y = 0, Z = 0) => { const g = new THREE.BoxGeometry(x, y, z).translate(X, Y, Z); g.deleteAttribute('uv'); return g; };
     const tube = (ro, ri, a, b, seg = 40) => sweep([[a, ri], [b, ri], [b, ro], [a, ro]], span(0, TAU, seg), (u, [x, r]) => [x, r * Math.cos(u), r * Math.sin(u)], { closed: true }); // along local x
     const rod = (r, a, b, seg = 28) => { const g = new THREE.CylinderGeometry(r, r, b - a, seg).rotateZ(-Math.PI / 2).translate((a + b) / 2, 0, 0); g.deleteAttribute('uv'); return g; };
@@ -256,7 +255,7 @@
     const turned = (g, deg) => g.clone().rotateZ(deg * DEG);
     const inCut = (deg) => { const q = ((deg % 360) + 360) % 360; return q > D.cut[0] && q < D.cut[1]; };
     const portName = (deg) => { const j = Math.round((18 - deg) / 36); return ((j % 10) + 10) % 10 + 1; };
-    const TIER = { bell: 650, coils: 485, shell: 330, vessel: -440, shellLow: -640, coilsLow: -765, posts: -830, base: -870 };
+    const TIER = { bell: 710, coils: 530, shell: 355, vessel: -455, shellLow: -690, coilsLow: -825, posts: -910, base: -960 };
 
     // Plasma: the traced boundary, turning five times against the winding for each trip round the machine.
     {
@@ -283,7 +282,7 @@
     }
     // A short length of coil H1, opened. Its channel, blocks and cover fill the gap left in the sweep above.
     {
-      const mid = (SEC[0] + SEC[1]) / 2, n = rad(mid), pc = piece('section', 'Coil H1, facing you', { apart: n.clone().multiplyScalar(330), detach: n.clone().multiplyScalar(30) });
+      const mid = (SEC[0] + SEC[1]) / 2, n = rad(mid), pc = piece('section', 'Coil H1, facing you', { detach: n.clone().multiplyScalar(30) });
       const us = span(SEC[0] * DEG, SEC[1] * DEG, 10), ex = (k) => n.clone().multiplyScalar(k), trough = [[112.6, 26.75], [94, 26.75], [91, 25.2], [86.5, 21.8], [82.4, 17.8], [79, 13.7]], wall = [...can, ...trough, ...flip(trough)];
       add(pc, sweep(wall, us, along(0)), 'copper', { sub: 'Coil can', ex: ex(-36) });
       let r = K.r0, layer = 0;

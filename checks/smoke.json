@@ -2,12 +2,42 @@
   "ready": "window.__app && window.__app.ready()",
   "scenarios": [
     {
-      "name": "plasma", "w": 1366, "h": 820, "reduced": true, "hash": "#theme=lab",
-      "steps": [{ "jsFile": ["common.js", "plasma.js"] }, { "shot": "plasma" }]
+      "name": "plasma",
+      "w": 1366,
+      "h": 820,
+      "reduced": true,
+      "hash": "#theme=lab",
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "plasma.js"
+          ]
+        },
+        {
+          "shot": "plasma"
+        }
+      ]
     },
     {
-      "name": "plasma-phone", "w": 390, "h": 844, "mobile": true, "dpr": 1.5, "reduced": true, "hash": "#theme=lab",
-      "steps": [{ "jsFile": ["common.js", "plasma.js"] }, { "shot": "plasma-phone" }]
+      "name": "plasma-phone",
+      "w": 390,
+      "h": 844,
+      "mobile": true,
+      "dpr": 1.5,
+      "reduced": true,
+      "hash": "#theme=lab",
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "plasma.js"
+          ]
+        },
+        {
+          "shot": "plasma-phone"
+        }
+      ]
     },
     {
       "name": "desktop",
@@ -47,15 +77,7 @@
           "js": "return (!__app.iso.apart && __app.iso.focus ? 'PASS' : 'FAIL') + ' Esc 2 puts it back together, keeps the piece'"
         },
         {
-          "keys": [
-            "Escape"
-          ]
-        },
-        {
-          "js": "return (!__app.iso.focus && __app.iso.part ? 'PASS' : 'FAIL') + ' Esc 3 shows every piece again'"
-        },
-        {
-          "js": "return (__app.iso.pins.includes('12 bolts') ? 'PASS' : 'FAIL') + ' Esc never closes a kept sheet'"
+          "js": "return (__app.iso.pins.includes('Block H-M') ? 'PASS' : 'FAIL') + ' Esc never closes a kept sheet'"
         },
         {
           "keys": [
@@ -63,7 +85,7 @@
           ]
         },
         {
-          "js": "return (!__app.iso.part && __app.state.select === 'ports' ? 'PASS' : 'FAIL') + ' Esc 4 leaves inspect, part still selected'"
+          "js": "return (!__app.iso.part && __app.state.select === 'section' ? 'PASS' : 'FAIL') + ' Esc 3 leaves inspect, part still selected'"
         },
         {
           "keys": [
@@ -71,7 +93,18 @@
           ]
         },
         {
-          "js": "return (!__app.state.select ? 'PASS' : 'FAIL') + ' Esc 5 clears the selection'"
+          "js": "return (!__app.state.select ? 'PASS' : 'FAIL') + ' Esc 4 clears the selection'"
+        },
+        {
+          "js": "__app.inspect('ports', __app.piecesOf.get('ports')[3]); return (__app.iso.focus ? 'PASS' : 'FAIL') + ' one port can be inspected alone'"
+        },
+        {
+          "keys": [
+            "Escape"
+          ]
+        },
+        {
+          "js": "const p = !__app.iso.focus && __app.iso.part === 'ports'; __app.endInspect(); __app.select(null); return (p ? 'PASS' : 'FAIL') + ' Esc shows every port again'"
         },
         {
           "jsFile": [
@@ -109,7 +142,7 @@
       "dpr": 2,
       "mobile": true,
       "reduced": true,
-      "hash": "#part=coils",
+      "hash": "#part=helical",
       "steps": [
         {
           "jsFile": [
@@ -150,8 +183,30 @@
       ]
     },
     {
-      "name": "workspace", "w": 1440, "h": 900, "reduced": true,
-      "steps": [{"jsFile":["common.js","settled.js"]},{"shot":"assembled"},{"jsFile":["common.js","workspace.js"]},{"shot":"workspace-pfu"}]
+      "name": "workspace",
+      "w": 1440,
+      "h": 900,
+      "reduced": true,
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "settled.js"
+          ]
+        },
+        {
+          "shot": "assembled"
+        },
+        {
+          "jsFile": [
+            "common.js",
+            "workspace.js"
+          ]
+        },
+        {
+          "shot": "workspace-section"
+        }
+      ]
     },
     {
       "name": "motion",
@@ -167,7 +222,7 @@
       ]
     },
     {
-      "name": "WEST",
+      "name": "LHD",
       "w": 1366,
       "h": 768,
       "reduced": true,
@@ -175,19 +230,29 @@
         {
           "jsFile": [
             "common.js",
-            "west.js"
+            "lhd.js"
           ]
         },
         {
-          "shot": "west-sector"
+          "shot": "lhd-section"
         }
       ]
     },
     {
-      "name": "vessel", "w": 1280, "h": 800, "reduced": true,
+      "name": "vessel",
+      "w": 1280,
+      "h": 800,
+      "reduced": true,
       "steps": [
-        { "jsFile": ["common.js", "vessel.js"] },
-        { "shot": "vessel-hidden" }
+        {
+          "jsFile": [
+            "common.js",
+            "vessel.js"
+          ]
+        },
+        {
+          "shot": "vessel-hidden"
+        }
       ]
     }
   ]

@@ -2,9 +2,9 @@
 await settle();
 const p=document.getElementById('inspPanel'),pr=p.getBoundingClientRect();
 ok(A.phone() && pr.top>=document.querySelector('canvas').getBoundingClientRect().bottom-1 && pr.top<innerHeight,'phone record follows the diagram');
-ok(A.iso.part==='coils','a link opens straight into inspect');
-const r=A.screenRectOf('coils');
-ok(inside(r,freeRect())&&!covers(r).length,'phone inspector frames the coils '+fmt(r));
+ok(A.iso.part==='helical','a link opens straight into inspect');
+const r=A.screenRectOf('helical');
+ok(inside(r,freeRect())&&!covers(r).length,'phone inspector frames the helical coils '+fmt(r));
 const title=document.querySelector('#record h2');
 ok(title && title.getBoundingClientRect().top<innerHeight,'the record title is visible below the diagram');
 const before=JSON.stringify(A.goal);

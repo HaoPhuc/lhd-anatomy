@@ -5,7 +5,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const outName = process.argv[2] || 'WEST.html';
+const outName = process.argv[2] || 'LHD.html';
 const read = (file) => readFileSync(resolve(root, file), 'utf8');
 
 const page = read('index.html')
