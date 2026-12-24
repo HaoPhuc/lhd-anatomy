@@ -1,0 +1,75 @@
+{
+  "note": "For the hub session. The study is a local repository: it is not published yet, so url, href and repo are null and status is 'local'. Fill them in when the site is live. Group is 'rings', topology and field are 'stellarator' as for w7x, because a heliotron is one kind of stellarator. Take the next free study number for code.",
+  "accent": "#e08a52",
+  "keyFigure": ["2", "endless helical coils"],
+  "lawson": {
+    "label": "LHD, high triple product",
+    "date": "2008",
+    "projected": false,
+    "ionTemperature_keV": 0.47,
+    "ionDensity_m3": 5e20,
+    "confinementTime_s": 0.22,
+    "nTau_m3s": 1.1e20,
+    "tripleProduct_keVm3s": 5.2e19,
+    "source": "S. E. Wurzel and S. C. Hsu, arXiv:2505.03834, Table II, PDF page 7",
+    "url": "https://arxiv.org/pdf/2505.03834#page=7",
+    "note": "The survey took the ion density from the electron density and gives no shot number. A very dense, fairly cool plasma. The highest temperatures of LHD belong to other plasmas."
+  },
+  "families": [
+    {
+      "id": "lhd",
+      "code": "Study 0N",
+      "name": "Heliotron",
+      "deviceName": "Large Helical Device",
+      "shortName": "LHD",
+      "topology": "stellarator",
+      "group": "rings",
+      "field": "stellarator",
+      "fieldTag": "Two endless helical coils · Twisted flux",
+      "accent": "#e08a52",
+      "keyFigure": ["2", "endless helical coils"],
+      "hero": "/heroes/hero-lhd-cutaway.webp",
+      "heroSmall": "/heroes/hero-lhd-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-lhd-cutaway-240.webp",
+      "heroAlt": "Large Helical Device cut open to show two helical coils, one copper and one teal, winding around a violet twisted plasma inside the cryostat",
+      "heroCaption": "LHD · Heliotron",
+      "status": "Local",
+      "live": false,
+      "external": true,
+      "href": null,
+      "actionLabel": "Open 3D study",
+      "summary": "Heliotron at NIFS in Toki, Japan, which ran from 1998 to 2025. Two endless superconducting coils wind around the ring and make the twisted field that W7-X makes with 50 separate coils. The plasma is an approximate trace for a magnetic axis at 3.60 m.",
+      "lawson": { "t": 0.47, "n": 52000000000000000000, "year": "2008", "source": "arXiv:2505.03834" }
+    }
+  ],
+  "devices": [
+    {
+      "id": "lhd",
+      "name": "LHD",
+      "kind": "Heliotron",
+      "topology": "stellarator",
+      "sync": false,
+      "status": "local",
+      "description": "Anatomy of the Large Helical Device at NIFS in Toki, Japan. Follow two endless helical coils drawn from the published winding law, open the twisted vacuum vessel, take a length of the winding apart, and see why a heliotron needs no separate bent coils. Every value has a source or is marked as derived, assumed or still open. Reference only.",
+      "repo": null,
+      "ref": "main",
+      "url": null,
+      "entry": "index.html",
+      "exclude": ["README.md", "AGENTS.md", "STATUS.md", "THIRD-PARTY.md", "LHD.html", "checks", "tools", "hub", "out", "private", ".gitignore", ".gitattributes"],
+      "thumb": "/heroes/lhd-cutaway.webp",
+      "thumbLabel": "LHD cutaway showing the two helical coils around the twisted plasma",
+      "views": {
+        "cutaway": { "src": "/heroes/lhd-cutaway.webp", "fit": "whole", "label": "Cutaway", "caption": "The near vessel, shell and ports removed. Both helical coils stay whole." },
+        "exploded": { "src": "/heroes/lhd-exploded.webp", "fit": "whole", "label": "Exploded", "caption": "Rings, shell, vessel and cryostat moved away from the two helical coils." },
+        "detail": { "src": "/heroes/lhd-coils.webp", "fit": "whole", "label": "Helical coils", "caption": "Two closed loops, five turns each, around the plasma that twists with them." }
+      },
+      "specs": [
+        ["Major radius", "3.9 m"],
+        ["Magnetic field", "3 T"],
+        ["Helical coils", "2, with 450 turns each"],
+        ["Plasma volume", "30 m³"]
+      ],
+      "links": []
+    }
+  ]
+}

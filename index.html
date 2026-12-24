@@ -271,7 +271,7 @@ const slug = (t) => String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]
 // ---------- Evidence: every value carries a tag, and the page says what each tag means ----------
 const TAGS = { measured: 'Photo measurement', photo: 'Photo estimate', std: 'Standard reference', derived: 'Derived', assumed: 'Assumed', awaiting: 'Awaiting owner data', verify: 'To verify' };
 const TAG_KEY = { measured: 'measured on a photo whose scale was fitted to parts of known size (method in MEASUREMENTS.md)', photo: 'estimated from photographs', std: 'follows from a published standard; the machine\'s own part is not published',
-  derived: 'worked out from tagged values', assumed: 'picked for the drawing; the real part may differ', awaiting: 'no source gives it; the owner has been asked',
+  derived: 'worked out from tagged values', assumed: 'picked for the drawing; the real part may differ', awaiting: 'no source opened here gives it',
   verify: 'drafted (or the starter\'s demonstration value) and not yet read on its source; must not survive into a shared page' };
 const tagLabel = (t) => (srcById.has(t) ? `Published · ${t}` : TAGS[t] || t);
 // A tag is a source id, an evidence word, or a list of them (['S7', 'verify'] while a drafted value waits to be read).
@@ -386,7 +386,7 @@ const THEMES = {
 const SHIPPED = document.documentElement.dataset.themes.split(/\s+/).filter((n) => THEMES[n]);
 $('theme').replaceChildren(...SHIPPED.map((n) => { const o = el('option', '', THEMES[n].name); o.value = n; return o; }));
 $('themeWrap').hidden = true;
-const TONES = {steel:'#d6d9df',steel2:'#939eaf',bolt:'#4a6078',copper:'#cc6637',bronze:'#ce8047',blue:'#637b96',gold:'#eca049',glass:'#5396af',graphite:'#364e69',arrayTile:'#60758b',tungsten:'#60758b',teal:'#34818e',plasma:'#a868e6'};
+const TONES = {steel:'#d6d9df',steel2:'#939eaf',bolt:'#4a6078',copper:'#cc6637',bronze:'#ce8047',blue:'#637b96',gold:'#eca049',glass:'#5396af',graphite:'#364e69',arrayTile:'#60758b',teal:'#34818e',plasma:'#a868e6'};
 const HOLO_COLOR = new THREE.Color('#3880d2'), HOLO_SILVER = new THREE.Color('#b0bde2'), SILVER_TONES = new Set(['steel','steel2','bolt']);
 let activeTheme = document.documentElement.dataset.theme in THEMES ? document.documentElement.dataset.theme : 'lab';
 let holo = activeTheme === 'dark', greyscale = activeTheme === 'greyscale', blueprint = activeTheme === 'blueprint';
@@ -394,7 +394,7 @@ function toneColorFor(tone, theme) {
   const c = new THREE.Color(TONES[tone] || '#cccccc');
   if (theme === 'greyscale') {
     if (tone === 'plasma') return c;
-    const g = tone === 'graphite' ? 0.42 : tone === 'bolt' ? 0.62 : tone === 'steel2' ? 0.86 : tone === 'arrayTile' || tone === 'tungsten' ? 0.74 : tone === 'copper' ? 0.88 : 1.0;
+    const g = tone === 'graphite' ? 0.42 : tone === 'bolt' ? 0.62 : tone === 'steel2' ? 0.86 : tone === 'arrayTile' ? 0.74 : tone === 'copper' ? 0.88 : 1.0;
     return c.setRGB(g, g, g);
   }
   if (theme === 'blueprint') {
@@ -1730,7 +1730,7 @@ function initWorkspace(){
  };
  $('bRotate').onclick=()=>{rotating=!rotating;$('bRotate').title=(rotating?'Stop':'Start')+' automatic rotation';$('bRotate').setAttribute('aria-pressed',rotating)};
  $('bAxis').onclick=()=>{axis=!axis;$('bAxis').setAttribute('aria-pressed',axis);};
- $('bLegend').onclick=()=>openDialog('Material key',...[['copper','Helical coil H1'],['teal','Helical coil H2'],['gold','Poloidal coils and beam sources'],['steel','Support shell'],['steel2','Vacuum vessel and frames'],['graphite','Graphite and carbon fibre'],['blue','Outer cryostat'],['plasma','Plasma, illustrative colour']].map(([tone,name])=>{
+ $('bLegend').onclick=()=>openDialog('Material key',...[['copper','Helical coil H1'],['teal','Helical coil H2'],['gold','Poloidal coils IV and OV, beam sources'],['bronze','Poloidal coils IS'],['steel','Support shell'],['steel2','Vacuum vessel and frames'],['graphite','Graphite and carbon fibre'],['blue','Outer cryostat, port flanges'],['plasma','Plasma, illustrative colour']].map(([tone,name])=>{
   const row=el('p','',name);row.style.borderLeft='12px solid '+TONES[tone];row.style.paddingLeft='10px';return row
  }));
  $('bSettings').onclick=()=>{

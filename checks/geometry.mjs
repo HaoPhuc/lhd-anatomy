@@ -6,7 +6,8 @@ import vm from 'node:vm';
 
 console.warn = () => {};
 await import('../vendor/three.min.js').then((m) => { globalThis.THREE = m.Group ? m : m.default?.Group ? m.default : globalThis.THREE; });
-vm.runInThisContext(readFileSync(fileURLToPath(new URL('../machine.js', import.meta.url)), 'utf8'));
+globalThis.window = globalThis;
+for (const f of ['../machine.js', '../data.js']) vm.runInThisContext(readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8'));
 const { build, D, law, section, boundary, hole, tangential } = globalThis.MachineGeometry, TAU = 2 * Math.PI, DEG = Math.PI / 180;
 const paint = (g) => new THREE.Mesh(g); paint.instanced = (g, t, list) => { const m = new THREE.InstancedMesh(g, undefined, list.length); list.forEach((x, i) => m.setMatrixAt(i, x)); return m; };
 const { pieces } = build(THREE, paint);
@@ -30,17 +31,18 @@ const cache = new Map(), wall = (phi, grow) => { const q = Math.round(phi / DEG 
 }
 // 2. The drawn solids sit on that curve: the centre of the drawn can, slice by slice, and both coils close on themselves.
 {
-  const coils = pieces.filter((p) => p.userData.part === 'helical'); let worst = 0, n = 0;
-  coils.forEach((pc, c) => { for (const m of pc.children) for (const p of points(m, 7)) { // nearest point of the law by a short search
+  const coils = pieces.filter((p) => p.userData.part === 'helical'); let worst = 0, n = 0; const seen = [new Set(), new Set()], opened = pieces.filter((p) => p.userData.part === 'section');
+  coils.forEach((pc, c) => { for (const m of [...pc.children, ...(c ? [] : opened.flatMap((p) => p.children.filter((x) => /^(Coil can|Top cover)$/.test(x.userData.sub))))]) for (const p of points(m, 7)) { // nearest point of the law by a short search
     const phi0 = Math.atan2(p[1], p[0]), f = (x) => { const q = law.frame(c, x), v = p.map((a, k) => a - q.o[k]); return v[0] * q.t[0] + v[1] * q.t[1] + v[2] * q.t[2]; };
     let x = phi0; for (let i = 0; i < 12; i++) { const h = 1e-4, g = (f(x + h) - f(x - h)) / 2 / h; const s = f(x) / g; x -= Math.max(-.02, Math.min(.02, s)); }
     const q = law.frame(c, x), v = p.map((a, k) => a - q.o[k]), r = v[0] * q.n[0] + v[1] * q.n[1] + v[2] * q.n[2], s = v[0] * q.b[0] + v[1] * q.b[1] + v[2] * q.b[2];
-    worst = Math.max(worst, 73.9 - r, r - 124.2, Math.abs(s) - 32.1); n++;
+    seen[c].add(Math.floor(((x / DEG % 360) + 360) % 360 / 4)); worst = Math.max(worst, 73.9 - r, r - 124.2, Math.abs(s) - 32.1); n++;
   } });
+  ok(coils.length === 2 && n > 5000 && seen.every((x) => x.size === 90), `drawn coils: both are drawn all the way round, the opened length included (${seen.map((x) => x.size)} of 90 steps)`);
   ok(worst < .1, `drawn coils: ${n} points of both coils lie inside the 0.64 m wide band around the law`);
-  const [a, b] = [0, 1].map((c) => { const p = law.point(c, 0), q = law.point(c, TAU); return Math.hypot(...p.map((x, k) => x - q[k])); }); ok(a < 1e-6 && b < 1e-6, 'drawn coils: each coil closes on itself after one turn the long way');
-  let turns = law.theta(0, 0) - law.theta(0, TAU); ok(Math.abs(turns / TAU - 5) < 1e-9, 'drawn coils: five turns the short way per turn the long way');
-  const same = Math.max(...[0, .3, 1.1].map((f) => Math.hypot(...law.point(1, f + 36 * DEG).map((x, k) => { const q = law.point(0, f), C = Math.cos(36 * DEG), S = Math.sin(36 * DEG); return x - [q[0] * C - q[1] * S, q[0] * S + q[1] * C, q[2]][k]; })))); ok(same < 1e-6, 'drawn coils: coil H2 is coil H1 turned by one field period, 36°');
+  const [a, b] = [0, 1].map((c) => { const p = law.point(c, 0), q = law.point(c, TAU); return Math.hypot(...p.map((x, k) => x - q[k])); }); ok(a < 1e-6 && b < 1e-6, 'winding law: each coil closes on itself after one turn the long way');
+  let turns = law.theta(0, 0) - law.theta(0, TAU); ok(Math.abs(turns / TAU - 5) < 1e-9, 'winding law: five turns the short way per turn the long way');
+  const same = Math.max(...[0, .3, 1.1].map((f) => Math.hypot(...law.point(1, f + 36 * DEG).map((x, k) => { const q = law.point(0, f), C = Math.cos(36 * DEG), S = Math.sin(36 * DEG); return x - [q[0] * C - q[1] * S, q[0] * S + q[1] * C, q[2]][k]; })))); ok(same < 1e-6, 'winding law: coil H2 is coil H1 turned by one field period, 36°');
 }
 // 3. The two coils stay apart, and no coil cuts through the vessel or the plasma.
 {
@@ -70,7 +72,7 @@ const cache = new Map(), wall = (phi, grow) => { const q = Math.round(phi / DEG 
     let hit = 0, n = 0; const by = {}; for (const m of meshes(part, sub)) for (const p of points(m, 3)) { const rm = Math.hypot(R(p) - 390, p[2]); if (part !== 'helical' && rm < 160.5) continue; n++; for (const [h, kind] of ducts) { const s = (p[0] - h.o[0]) * h.d[0] + (p[1] - h.o[1]) * h.d[1] + (p[2] - h.o[2]) * h.d[2], [s0, s1] = kind === 'O' ? [420, 625] : kind === 'T' ? [330, 500] : kind === 'I' ? [100, 283] : [100, 262]; if (s > s0 && s < s1 && h.at(p) < 1) { hit++; by[kind] = (by[kind] || 0) + 1; break; } } }
     ok(hit === 0, `${sub || part}: none of ${n} points lies inside a port duct` + (hit ? ` (${JSON.stringify(by)} do)` : ''));
   }
-  let out = 0, n = 0; for (const m of meshes('icrf')) for (const p of points(m)) { const rm = Math.hypot(R(p) - 390, p[2]); n++; if (rm < 158 ? depth([R(p), p[2]], wall(Math.atan2(p[1], p[0]), 0)) < 0 : !ducts.some(([h]) => h.d[2] && h.at(p) < 1.45)) out++; } ok(out === 0, `icrf: all ${n} points are inside the vessel or a port` + (out ? ` (${out} are not)` : ''));
+  let out = 0, n = 0; for (const m of meshes('icrf')) for (const p of points(m)) { const rm = Math.hypot(R(p) - 390, p[2]); n++; if (rm < 158 ? depth([R(p), p[2]], wall(Math.atan2(p[1], p[0]), 0)) < 0 : !ducts.some(([h]) => h.d[2] && h.at(p) < 1)) out++; } ok(out === 0, `icrf: all ${n} points are inside the vessel or a port` + (out ? ` (${out} are not)` : ''));
   out = n = 0; for (const m of meshes('ech')) for (const p of points(m)) { const rm = Math.hypot(R(p) - 390, p[2]); n++; if (rm < 158 ? depth([R(p), p[2]], wall(Math.atan2(p[1], p[0]), 0)) < 0 : !ducts.some(([h]) => h.at(p) < 1)) out++; } ok(out === 0, `ech: all ${n} points are inside the vessel or a port` + (out ? ` (${out} are not)` : ''));
   let cross = 0; const boxes = D.poloidal; for (const p of ['helical', 'vessel']) for (const m of meshes(p)) for (const q of points(m, 5)) if (boxes.some((c) => Math.abs(R(q) - c.R) < c.w / 2 && Math.abs(Math.abs(q[2]) - c.z) < c.h / 2)) cross++; ok(cross === 0, 'poloidal coils: clear of the helical coils and the vessel');
 }
@@ -88,5 +90,24 @@ const cache = new Map(), wall = (phi, grow) => { const q = Math.round(phi / DEG 
     if (flip) against.push(`${name} ${flip}`);
   }
   ok(!empty.length, 'meshes: none is empty ' + [...new Set(empty)].join(', ')); ok(!against.length, `meshes: all ${total} triangles face the way they are lit ` + [...new Set(against)].join(', ')); ok(!cross, `vessel: no wall triangle crosses the inside (${cross})`);
+}
+// 7. The numbers printed on the page against the model.
+{
+  const docs = globalThis.MACHINE_DOCS, all = [...docs.PARTS.flatMap((p) => p.specs.map((r) => [p.id, r])), ...Object.entries(docs.SUBDOCS).flatMap(([k, d]) => d.rows.map((r) => [k, r]))];
+  const value = (id, name) => { const f = all.find(([k, r]) => k.startsWith(id) && r[0].startsWith(name)); if (!f) throw new Error(`no row ${id} ${name}`); return String(f[1][1]); }, nums = (t) => (t.match(/\d+(?:\.\d+)?/g) || []).map(Number), near = (a, b, t) => Math.abs(a - b) <= t;
+  const size = (deg) => { const P = Array.from({ length: 720 }, (_, j) => boundary(TAU * j / 720, deg * DEG)), w = (k) => (Math.max(...P.map((p) => p[k])) - Math.min(...P.map((p) => p[k]))) / 100; return [w(0), w(1)]; };
+  for (const [name, deg] of [['At the coil crossing the midplane', 0], ['Half a field period on', 18]]) { const a = size(deg), b = nums(value('plasma', name)); ok(near(a[0], b[0], .006) && near(a[1], b[1], .006), `page: plasma section at ${deg}° is ${a.map((x) => x.toFixed(2)).join(' × ')} m`); }
+  const box = (part, sub) => { const P = meshes(part, sub).flatMap((m) => points(m)), z = P.map((p) => p[2]), r = P.map((p) => Math.hypot(p[0], p[1])), lim = (a) => [a.reduce((x, y) => Math.min(x, y)), a.reduce((x, y) => Math.max(x, y))]; return { z: lim(z), r: lim(r) }; };
+  for (const q of D.poloidal) { const b = box('pf' + q.id), h = nums(value('pf' + q.id, 'Coil height'))[0] * 100, w = nums(value('pf' + q.id, 'Coil width'))[0] / 10, R = nums(value('pf' + q.id, 'Radius'))[0] * 100, z = nums(value('pf' + q.id, 'Height'))[0] * 100;
+    ok(near(q.R, R, .1) && near(q.z, z, .1) && near(q.h, h, .5) && near(q.w, w, .1) && near((b.r[0] + b.r[1]) / 2, R, .5) && near(b.z[1], z + h / 2, 1), `page: coil pair ${q.id} at R ${R} cm, z ±${z} cm, ${w} × ${h} cm`); }
+  const post = box('posts'), plate = box('outerVessel', 'Base plate'), dome = box('outerVessel', 'Dome'), tank = box('outerVessel', 'Side wall');
+  ok(near(post.z[0], D.cryostat.base, .1) && near(plate.z[1], D.cryostat.base, .1) && near(plate.z[1] - plate.z[0], 10, .1), 'page: the posts stand on the 100 mm base plate');
+  ok(near(box('posts', 'Head and foot').z[0] + 115, -205, .5), 'page: posts 1150 mm high'); ok(near(dome.z[1] - plate.z[0], 660, .5) && near(dome.z[1] - D.cryostat.floor, 880, .5) && near(tank.r[1], 675, .5), 'page: cryostat 6.6 m above the underside of its plate, 8.8 m above the floor, radius 6.75 m');
+  ok(near(D.tangent, nums(value('nbi', 'Distance'))[0] * 100, .5), 'page: tangential ports pass 3.70 m from the machine axis');
+  const names = pieces.filter((p) => p.userData.part === 'ports').map((p) => p.userData.label), want = [...Array.from({ length: 10 }, (_, k) => `Port ${k + 1}-O`), ...['U', 'L'].flatMap((x) => Array.from({ length: 10 }, (_, k) => `Port ${k + 1.5}-${x}`)), ...D.inner.map((j) => `Port ${j}-I`), ...D.tport.map((t) => `Port ${t.id}`)];
+  ok(names.length === 40 && want.every((w) => names.includes(w)), 'page: 40 ports with the names of the NIFS drawings ' + want.filter((w) => !names.includes(w)).join(', '));
+  let wrong = 0; for (const p of pieces.filter((x) => x.userData.part === 'ports' && /-[OULI]$/.test(x.userData.label))) { const [, n, kind] = p.userData.label.match(/([\d.]+)-(\w)/), c = [0, 0]; for (const m of p.children) for (const q of points(m)) { c[0] += q[0]; c[1] += q[1]; } const d = (Math.atan2(c[1], c[0]) / DEG - (90 - 36 * (n - 1) - 72)) % 360; if (Math.abs(((d + 540) % 360) - 180) > 3) wrong++; } ok(!wrong, `page: every O, U, L and I port sits at the angle of its number (${wrong} do not)`);
+  let vol = 0; for (let k = 0; k < 144; k++) { const w = wall(k * .25 * DEG, 0); let a = 0, m = 0; w.forEach((p, i) => { const q = w[(i + 1) % w.length], c = p[0] * q[1] - q[0] * p[1]; a += c / 2; m += c * (p[0] + q[0]) / 6; }); vol += Math.abs(m) * 2.5 * DEG * 1e-6; }
+  ok(near(vol, 120, 5), `page: the drawn vessel holds ${vol.toFixed(0)} m³ without its ports`);
 }
 console.log(bad ? `== ${bad} FAIL` : '== all geometry checks passed'); process.exit(bad ? 1 : 0);

@@ -145,6 +145,12 @@ dialog header{display:flex;align-items:center;justify-content:space-between;font
  .blueprint #card.inspecting #toolbar{inset:26px 26px auto}
 }
 
+#toolbar #rowExplore .slide,#toolbar #rowExplore .slide output{font-size:12px}
+/* The slider takes a full touch target, so its row must be as tall as that. */
+@media(max-width:660px){#card #toolbar #rowExplore #spreadWrap:not([hidden]){height:46px;min-height:46px;margin-top:2px}}
+/* A source link inside a paragraph makes its line taller, so that it never covers the line above. */
+#inspBody p .ref{display:inline-block}
+
 /* Inspection, sheets, Install and the Lawson chart: the shared feature set. */
 #card{--tools-inset:16px;--tools-bottom:80px}
 #card.inspecting #isobar:not(.compact){top:var(--bar-height);max-width:none}
@@ -244,6 +250,8 @@ dialog header{display:flex;align-items:center;justify-content:space-between;font
 @media(max-width:1500px){#inspPanel .tabs [role=tab] svg{display:none}}
 @media(max-width:1430px){#inspPanel .tabs[role=tablist]:has(#tPart:not([hidden])){gap:7px}
  #inspPanel .tabs:has(#tPart:not([hidden])) button[role=tab]{font-size:12px;letter-spacing:-.03em;padding-inline:0}}
+/* No Install text is smaller than 12 px on screen. */
+@media screen{#install :is(small,.small,.mono,.id,.chip,.await,.ev,.is-foot,legend span,legend small,thead th){font-size:max(12px,.9em)}}
 /* Install tables: the gap label wraps instead of leaving the table. */
 #install .await{white-space:normal}
 @media(max-width:1100px){#install .tw td,#install .tw th{padding-inline:6px}}

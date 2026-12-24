@@ -11,7 +11,7 @@ export const PERIOD = 2 * Math.PI / D.helical.M;
 const MU = 1e-7;
 
 // One filament per helical coil at the given distance from the winding centre line. The public filament set uses 100 cm,
-// inside the drawn pack; the design papers give 97.5 cm for the winding law (both are listed in data.js).
+// inside the drawn pack; the design papers give 97.5 cm for the winding law.
 export function helicalFilaments(n = 540, radius = 100) {
   return Array.from({ length: D.helical.L }, (_, c) => ({ share: 1, pts: Array.from({ length: n }, (_, i) => law.point(c, 2 * Math.PI * i / n, radius).map((x) => x / 100)) }));
 }

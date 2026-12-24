@@ -4,17 +4,17 @@
   const D = {
     helical: { L: 2, M: 10, R: 390, a: 97.5, alpha: .1, turns: 450,
       blocks: [{ id: 'H-I', r: 85.9, h: 12.8, w: 47, turns: 150 }, { id: 'H-M', r: 97.7, h: 9.6, w: 53, turns: 150 }, { id: 'H-O', r: 107.9, h: 9.6, w: 53, turns: 150 }] },
-    poloidal: [{ id: 'IV', R: 180, z: 80, w: 36.8, h: 47.3 }, { id: 'IS', R: 282, z: 200, w: 32, h: 47.3 }, { id: 'OV', R: 555, z: 155, w: 29.2, h: 52 }],
+    poloidal: [{ id: 'IV', R: 180, z: 80, w: 36.8, h: 47.3 }, { id: 'IS', R: 282, z: 200, w: 32, h: 47.3 }, { id: 'OV', R: 555, z: 155, w: 29.2, h: 54 }],
     vessel: { r: 160, t: 1.5 },
     // Outermost closed vacuum surface, traced by tools/boundary.mjs: [m, n, R, Z] of cos and sin(m t - 10 n phi).
     plasma: { modes: [[0,0,362.48,0],[0,1,4.47,4.41],[0,2,.14,.04],[1,-2,-.18,.16],[1,-1,-25.62,25.28],[1,0,70.71,70.85],[1,1,-.48,-.32],[2,-2,-.31,.35],[2,-1,.42,3.41],[2,0,4.51,4.62],[2,1,-.07,.14],[2,2,.07,.04],[3,-3,.15,-.13],[3,-2,-.34,-.16],[3,-1,1.33,.93],[3,0,-.08,-.63],[3,1,-.17,-.18],[4,-3,-.18,.14],[4,-2,.24,.68],[4,-1,.35,.36],[4,0,.14,-.24],[4,1,-.2,-.17],[5,-3,-.05,.13],[5,-2,.44,.22],[5,-1,-.39,.26],[5,0,.45,.42]] },
     shell: { ri: 175, ro: 185 },
     pack: { layers: [13, 15, 17, 18, 20, 21, 22, 24, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25], w: 1.8, h: 1.25, dw: .2, dh: .35, gap: .6, r0: 79.5 },
-    cryostat: { r: 675, bore: 114, flange: 155, top: 330, base: -330, t: 5, floor: -550, open: [248, 328] },
+    cryostat: { r: 675, bore: 114, flange: 155, top: 330, base: -320, t: 5, floor: -550, open: [248, 328] },
     // Ports. The model is turned 72 degrees clockwise from the NIFS plan: model angle = plan azimuth - 72.
     oport: (j) => 90 - 36 * (j - 1) - 72,
-    tport: [{ id: '1-T', at: 58.3, dir: -1 }, { id: '6-T', at: 156.8, dir: 1 }, { id: '7-T', at: 204, dir: -1 }, { id: '10-T', at: 12, dir: 1 }],
-    inner: [1, 3, 4, 6, 8, 9], tangent: 365,
+    tport: [{ id: '1-T', at: 59, dir: -1 }, { id: '6-T', at: 157, dir: 1 }, { id: '7-T', at: 203, dir: -1 }, { id: '10-T', at: 13, dir: 1 }],
+    inner: [1, 3, 4, 6, 8, 9], tangent: 370,
     cut: [251, 360], // sectors taken away in Cutaway
     // Inner face of the vessel beside a helical coil, read from the two sections: [away from the centre, along +theta] in cm.
     // out: coil at the outboard midplane, up: coil on top, in: coil at the inboard midplane. Five kinks and curve points
@@ -362,9 +362,9 @@
     // Ten folded posts carry the cold mass on the cryostat base.
     for (let k = 0; k < 10; k++) {
       const deg = 18 + 36 * k, pc = piece('posts', 'Post under port ' + portName(deg) + '-O', { front: false, apart: V(0, 0, TIER.posts), detach: rad(deg, 80) }), put = (g) => g.applyMatrix4(new THREE.Matrix4().makeRotationZ(deg * DEG));
-      add(pc, put(merge([box(44, 56, 21, 430, 0, -194), box(70, 76, 9, 430, 0, -208), box(70, 82, 12, 430, 0, -324)])), 'steel2', { sub: 'Head and foot' });
-      add(pc, put(merge(seq(7, (i) => box(3, 60, 84, 430 + (i - 3) * 9.4, 0, -256)))), 'graphite', { sub: 'Carbon-fibre plates' });
-      add(pc, put(merge([-1, 1].map((s) => box(4, 74, 58, 430 + s * 33, 0, -289)))), 'steel', { sub: 'Folded steel plates' });
+      add(pc, put(merge([box(44, 56, 21, 430, 0, -194.5), box(70, 76, 9, 430, 0, -209.5), box(70, 82, 12, 430, 0, -314)])), 'steel2', { sub: 'Head and foot' });
+      add(pc, put(merge(seq(7, (i) => box(3, 60, 80, 430 + (i - 3) * 9.4, 0, -254)))), 'graphite', { sub: 'Carbon-fibre plates' });
+      add(pc, put(merge([-1, 1].map((s) => box(4, 74, 58, 430 + s * 33, 0, -279)))), 'steel', { sub: 'Folded steel plates' });
     }
 
     // Ports: ducts from the vessel, through shell and cryostat, to a flange.
@@ -390,7 +390,7 @@
       add(pc, slab(h, 114, 114, 2, 0, 706.5, 713), 'blue', { sub: 'Port flange' });
     }
     for (let k = 0; k < 10; k++) for (const s of [1, -1]) {
-      const deg = 36 * k, h = { ...hole(deg, s > 0 ? 'U' : 'L'), from: 100, to: 190 }, end = s > 0 ? 358 : 352, n = portName(deg + 18), pc = piece('ports', 'Port ' + ((n % 10) + .5) + (s > 0 ? '-U' : '-L'), { front: inCut(deg || 360) && deg !== 0, apart: V(0, 0, s > 0 ? TIER.bell : TIER.base), detach: V(0, 0, 60 * s) });
+      const deg = 36 * k, h = { ...hole(deg, s > 0 ? 'U' : 'L'), from: 100, to: 190 }, end = s > 0 ? 358 : 352, n = portName(deg + 18), pc = piece('ports', 'Port ' + (n + .5) + (s > 0 ? '-U' : '-L'), { front: inCut(deg || 360) && deg !== 0, apart: V(0, 0, s > 0 ? TIER.bell : TIER.base), detach: V(0, 0, 60 * s) });
       add(pc, duct(h, wallOut, [st(h, null, h.a, h.b, 4), st(h, 262, h.a, h.b, 4), st(h, 262, h.a + 12, h.b + 20, 4), st(h, end - 6, h.a + 12, h.b + 20, 4)]), 'steel2', { sub: 'Port duct' });
       add(pc, slab(h, h.a + 22, h.b + 30, 4, h.k, end - 6, end - 1), 'steel', { sub: 'Port duct' }); add(pc, slab(h, h.a + 22, h.b + 30, 4, h.k, end - .5, end + 6), 'blue', { sub: 'Port flange' });
     }
@@ -421,7 +421,7 @@
       const base = piece('outerVessel', 'Base', { apart: V(0, 0, TIER.base), detach: V(0, 0, -170) });
       add(base, skin({ us: span(0, TAU, 120), vs: span(108, 690, 26), pos: (u, R, t) => polar(R, C.base - 10 + 10 * (1 - t), u), edges: 'v', holes: seq(10, (k) => { const h = hole(36 * k, 'L'); return { ...shape(h.o, h.d, h.e1, h.e2, h.a + 15, h.b + 23, -.42), from: 200, to: 420 }; }), level: (p, t) => -(p[2] - C.base) - 10 * t }), 'steel2', { sub: 'Base plate' });
       const legs = seq(10, (k) => 18 + 36 * k).flatMap((deg) => [-40, 40].map((off) => plate([[215, -418], [585, -418], [572, -550], [228, -550]], [circle(290, -480, 26), circle(400, -480, 26), circle(510, -480, 26)], deg, off, 5)));
-      const girder = seq(10, (k) => 18 + 36 * k).flatMap((deg) => [-40, 40].map((off) => plate([[118, -341], [655, -341], [655, -370], [600, -416], [118, -416]], seq(5, (i) => circle(190 + 90 * i, -365, 7, 14)), deg, off, 5)));
+      const girder = seq(10, (k) => 18 + 36 * k).flatMap((deg) => [-40, 40].map((off) => plate([[118, -331], [655, -331], [655, -370], [600, -416], [118, -416]], seq(5, (i) => circle(190 + 90 * i, -365, 7, 14)), deg, off, 5)));
       add(base, merge(girder), 'steel', { sub: 'Base structure' }); add(base, merge([...legs, ...seq(10, (k) => box(380, 100, 5, 400, 0, -547.5).rotateZ((18 + 36 * k) * DEG)), ...seq(10, (k) => box(390, 100, 4, 400, 0, -417).rotateZ((18 + 36 * k) * DEG))]), 'steel2', { sub: 'Base structure' });
     }
 
@@ -445,7 +445,7 @@
     // Microwave launchers: waveguides through a port, each ending at a steering mirror inside the vessel.
     function launcher(label, deg, list, front, apart) {
       const pc = piece('ech', label, { front, apart, detach: rad(deg, 60) }), m = new THREE.Matrix4().makeRotationZ(deg * DEG);
-      const guides = list.map(({ o, d, s0, s1 }) => merge([tube(4.4, 3.2, s0, s1, 24), tube(6, 4.4, s1 - 2, s1, 24), tube(6, 4.4, (s0 + s1) / 2 - 2, (s0 + s1) / 2, 24)]).applyMatrix4(frame(o, d)));
+      const guides = list.map(({ o, d, s0, s1 }) => merge([tube(5.2, 4.445, s0, s1, 24), tube(6.8, 5.2, s1 - 2, s1, 24), tube(6.8, 5.2, (s0 + s1) / 2 - 2, (s0 + s1) / 2, 24)]).applyMatrix4(frame(o, d)));
       add(pc, merge(guides).applyMatrix4(m), 'copper', { sub: 'Waveguides' });
       add(pc, merge(list.map(({ o, d, s0, face }) => rod(11, -1.2, 1.2, 32).applyMatrix4(frame(o.map((x, k) => x + (s0 - 13) * d[k]), face)))).applyMatrix4(m), 'gold', { sub: 'Steering mirrors' });
       add(pc, merge(list.map(({ o, d, s0 }) => box(16, 2.4, 2.4, s0 - 5, 0, -7.5).applyMatrix4(frame(o, d)))).applyMatrix4(m), 'steel2', { sub: 'Mirror arms' });
