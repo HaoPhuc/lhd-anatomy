@@ -1,6 +1,6 @@
 # Status
 
-Interactive 3D anatomy of LHD, the Large Helical Device (NIFS, Toki, Japan). Local only: nothing is published or pushed.
+Interactive 3D anatomy of LHD, the Large Helical Device (NIFS, Toki, Japan). Live at https://lhd-anatomy.vercel.app/, from the public repository https://github.com/HaoPhuc/lhd-anatomy. The Fusion Anatomy Hub lists it.
 
 ## Done
 
@@ -28,8 +28,7 @@ Settled screenshots were viewed at 1440 × 900 and 390 × 844 in all four themes
 
 ## Next
 
-- `hub/` is ready for the hub session: `hub-entry.json`, and transparent images made by `node hub/render.mjs`. The links in the entry stay null until the site is published.
-- Decide on a GitHub repository and on publishing. Commit metadata carries the configured git name and address, so check that first.
+- No work is planned. If the drawing changes, make the hub images again with `node hub/render.mjs` and copy them to the hub.
 
 ## Not tested
 

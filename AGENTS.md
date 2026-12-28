@@ -17,7 +17,7 @@ The point of the page is the difference between a heliotron and a modular stella
 | 2026-12-24 | The page opens in Cutaway, because the closed machine hides the coils |
 | 2026-12-24 | Unknown values stay empty with `awaiting`. Geometry that is not public is labelled schematic |
 | 2026-12-24 | No copied photos, drawings, CAD or coil files |
-| 2026-12-24 | Local commits only. The user decides about a GitHub repository, pushing and publishing |
+| 2026-12-24 | The site is public on GitHub and Vercel. The user decides about every further push |
 
 ## Rules
 

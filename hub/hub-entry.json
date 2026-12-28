@@ -1,5 +1,5 @@
 {
-  "note": "For the hub session. The study is a local repository: it is not published yet, so url, href and repo are null and status is 'local'. Fill them in when the site is live. Group is 'rings', topology and field are 'stellarator' as for w7x, because a heliotron is one kind of stellarator. Take the next free study number for code.",
+  "note": "The study is live and the hub lists it. Group is 'rings', topology and field are 'stellarator' as for w7x, because a heliotron is one kind of stellarator.",
   "accent": "#e08a52",
   "keyFigure": ["2", "endless helical coils"],
   "lawson": {
@@ -18,7 +18,7 @@
   "families": [
     {
       "id": "lhd",
-      "code": "Study 0N",
+      "code": "Study 16",
       "name": "Heliotron",
       "deviceName": "Large Helical Device",
       "shortName": "LHD",
@@ -33,10 +33,10 @@
       "heroThumb": "/heroes/hero-lhd-cutaway-240.webp",
       "heroAlt": "Large Helical Device cut open to show two helical coils, one copper and one teal, winding around a violet twisted plasma inside the cryostat",
       "heroCaption": "LHD · Heliotron",
-      "status": "Local",
-      "live": false,
+      "status": "Live",
+      "live": true,
       "external": true,
-      "href": null,
+      "href": "https://lhd-anatomy.vercel.app/",
       "actionLabel": "Open 3D study",
       "summary": "Heliotron at NIFS in Toki, Japan, which ran from 1998 to 2025. Two endless superconducting coils wind around the ring and make the twisted field that W7-X makes with 50 separate coils. The plasma is an approximate trace for a magnetic axis at 3.60 m.",
       "lawson": { "t": 0.47, "n": 52000000000000000000, "year": "2008", "source": "arXiv:2505.03834" }
@@ -49,11 +49,11 @@
       "kind": "Heliotron",
       "topology": "stellarator",
       "sync": false,
-      "status": "local",
+      "status": "available",
       "description": "Anatomy of the Large Helical Device at NIFS in Toki, Japan. Follow two endless helical coils drawn from the published winding law, open the twisted vacuum vessel, take a length of the winding apart, and see why a heliotron needs no separate bent coils. Every value has a source or is marked as derived, assumed or still open. Reference only.",
-      "repo": null,
+      "repo": "https://github.com/HaoPhuc/lhd-anatomy",
       "ref": "main",
-      "url": null,
+      "url": "https://lhd-anatomy.vercel.app/",
       "entry": "index.html",
       "exclude": ["README.md", "AGENTS.md", "STATUS.md", "THIRD-PARTY.md", "LHD.html", "checks", "tools", "hub", "out", "private", ".gitignore", ".gitattributes"],
       "thumb": "/heroes/lhd-cutaway.webp",
