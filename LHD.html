@@ -3091,6 +3091,14 @@ dialog header{display:flex;align-items:center;justify-content:space-between;font
 #instDoc .tw:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 #inspBody [data-lawson=none]{border-left:3px solid var(--hi);padding-left:10px}
 
+/* Shared fixes: 12 px is the smallest text in Explode and Install, and on a phone the Spread slider has a row of its own. */
+#toolbar .slide,#toolbar .slide output{font-size:12px}
+#install :is(small,span,td,th,dd,.chip){font-size:max(12px,1em)}
+@media(max-width:660px){
+ #toolbar #rowExplore #spreadWrap:not([hidden]){flex:1 0 100%;height:auto;min-height:62px;margin:4px 0 0;padding:4px 6px 0;border-left:0}
+ #toolbar #rowExplore #spreadWrap input{width:100%}
+}
+
 </style>
 <script>
 (function(){var v={lab:1,greyscale:1,blueprint:1,dark:1},m=/[?#&]theme=([a-z]+)/.exec(location.hash+'&'+location.search),t=m&&m[1]==='drawing'?'lab':m&&v[m[1]]?m[1]:null;if(!t)try{var s=localStorage.getItem('anatomy-theme');if(s&&v[s])t=s}catch(e){}t=t||'lab';var r=document.documentElement;r.dataset.theme=t;r.classList.toggle('holo',t==='dark');r.classList.toggle('greyscale',t==='greyscale');r.classList.toggle('blueprint',t==='blueprint');r.classList.remove('t-drawing','t-greyscale','t-blueprint','t-dark');r.classList.add(t==='lab'?'t-drawing':'t-'+t)})();
@@ -4775,12 +4783,13 @@ function shownMesh(m){
 }
 // Project the actual mesh vertices and instance bounds. A rotated world box
 // would waste almost half the available space for a round machine.
-function bounds(list,at=goal,sub=null){
+function bounds(list,at=goal,sub=null,each=null){
  const {right,up,dir}=basis(at.az,at.el), out=new THREE.Box3(),q=new V3(),v=new V3(),matrix=new THREE.Matrix4();
- const point=(p)=>out.expandByPoint(q.set(p.dot(right),p.dot(up),p.dot(dir)));
+ const point=(p)=>{out.expandByPoint(q.set(p.dot(right),p.dot(up),p.dot(dir)));if(each)each(q)};
  for(const pc of list)for(const m of pc.children){
    if(!shownMesh(m)||sub&&m.userData.sub!==sub)continue;
    const o=pieceGoal(pc).addScaledVector(m.userData.ex,iso.apartSpread*subOff(pc,m.userData.sub));
+   if(m.userData.exo&&state.explode)o.addScaledVector(m.userData.exo,state.spread);
    matrix.copy(pc.parent.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(o.x,o.y,o.z));
    if(m.isInstancedMesh){
      const b=m.boundingBox;
@@ -4796,9 +4805,22 @@ function frameParts(list,pad,sub=null){
  const {right,up,dir}=basis(goal.az,goal.el),b=bounds(list,goal,sub),ins=insets();
  const size=b.getSize(new V3()),c=b.getCenter(new V3());
  if(b.isEmpty())return;
- goal.zoom=clamp(2*fit.half/(pad*Math.max(size.x/Math.max(W-ins.r-4,40),size.y/Math.max(H-ins.t-ins.b,40))*H),ZMIN,ZMAX);
- const scale=H*goal.zoom/(2*fit.half);
- goal.target.copy(right).multiplyScalar(c.x+ins.r/(2*scale)).addScaledVector(up,c.y+(ins.t-ins.b)/(2*scale)).addScaledVector(dir,c.z);
+ const zoomIn=(i)=>clamp(2*fit.half/(pad*Math.max(size.x/Math.max(W-i.r-4,40),size.y/Math.max(H-i.t-i.b,40))*H),ZMIN,ZMAX);
+ const place=(i)=>{
+  goal.zoom=zoomIn(i);const scale=H*goal.zoom/(2*fit.half);
+  goal.target.copy(right).multiplyScalar(c.x+i.r/(2*scale)).addScaledVector(up,c.y+(i.t-i.b)/(2*scale)).addScaledVector(dir,c.z);
+  return scale;
+ };
+ const scale=place(ins);
+ // A small screen has no spare corner. A part that would lie under the axis marker gets the room beside it or below it, whichever leaves the part larger.
+ const mark=$('triad').getBoundingClientRect();
+ if(!iso.part||!narrow()||!mark.width||getComputedStyle($('triad')).visibility==='hidden')return;
+ const box=stage.getBoundingClientRect(),mx=mark.left+mark.width/2-box.left,my=mark.top+mark.height/2-box.top,near=mark.width/2+8;
+ const tx=goal.target.dot(right),ty=goal.target.dot(up);let under=false;
+ bounds(list,goal,sub,(q)=>{if(!under&&Math.hypot(W/2+(q.x-tx)*scale-mx,H/2-(q.y-ty)*scale-my)<near)under=true});
+ if(!under)return;
+ const beside={...ins,r:Math.max(ins.r,box.right-mark.left+4)},below={...ins,t:Math.max(ins.t,mark.bottom-box.top+4)};
+ place(zoomIn(beside)>=zoomIn(below)?beside:below);
 }
 function projectedRect(id){
  const list=iso.focus?.userData.part===id?[iso.focus]:piecesOf.get(id);
