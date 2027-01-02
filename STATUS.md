@@ -13,22 +13,25 @@ Interactive 3D anatomy of LHD, the Large Helical Device (NIFS, Toki, Japan). Liv
 
 ## Last check run
 
-2026-12-24, on the committed files:
+2027-01-02, after the move to the shared viewer package `@haophuc/fusion-anatomy-frame` 2.2.0:
 
 | Check | Result |
 |---|---|
 | Data check, release mode | 9 sections passed, 0 warnings, 0 failures |
-| `checks/geometry.mjs` | 40 of 40 |
-| Parity (`checks/parity.json`, unchanged) | 76 of 76 |
-| Smoke, 10 scenarios | 175 of 175 |
-| Layout gate, 20 scenarios in each of the 4 themes | 809 of 809 in each |
-| Packed offline copy | 42 of 42 |
+| `npm run geometry` | 40 of 40 |
+| Parity | 76 of 76 |
+| Smoke, 13 scenarios | 196 passed, 0 failed, 0 warnings |
+| Layout gate, 43 scenarios | 3718 of 3718 |
+| Packed offline copy | 54 of 54 |
 
-Settled screenshots were viewed at 1440 × 900 and 390 × 844 in all four themes.
+The frame-rate test warns in some runs. The first inspect of the opened winding length after loading freezes for about 1.1 to 1.4 s (old page: about 0.2 s). For the helical coils it is the other way round (old page: about 1 s, new: 0.2 s). Later glides run at the same speed on both.
+
+The old and the new page were compared side by side in pictures.
 
 ## Next
 
-- No work is planned. If the drawing changes, make the hub images again with `node hub/render.mjs` and copy them to the hub.
+- A merge into `main` updates the live site, so the owner decides.
+- The pictures in `hub/` were made before the move. `npx fusion-frame pictures lhd` makes new ones, and names the two-coil picture `lhd-detail.webp` where `hub/hub-entry.json` still says `lhd-coils.webp`. Settle that name before copying new pictures to the hub.
 
 ## Not tested
 
