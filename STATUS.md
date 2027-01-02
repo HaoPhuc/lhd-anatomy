@@ -22,7 +22,7 @@ Interactive 3D anatomy of LHD, the Large Helical Device (NIFS, Toki, Japan). Liv
 | Parity | 76 of 76 |
 | Smoke, 13 scenarios | 196 passed, 0 failed, 0 warnings |
 | Layout gate, 43 scenarios | 3718 of 3718 |
-| Packed offline copy | 51 of 51 |
+| Packed offline copy | 54 of 54 |
 
 The frame-rate test warns in some runs. The first inspect of the opened winding length after loading freezes for about 1.1 to 1.4 s (old page: about 0.2 s). For the helical coils it is the other way round (old page: about 1 s, new: 0.2 s). Later glides run at the same speed on both.
 
