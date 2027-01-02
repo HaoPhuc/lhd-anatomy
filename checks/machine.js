@@ -67,6 +67,14 @@ for (const [i, s] of D.RUN.entries()) {
 A.endInspect(); A.inspect('section'); await settle(); A.showPane('run'); document.querySelector('#inspBody button.primary').click(); await settle();
 history.back(); await new Promise((r) => setTimeout(r, 300)); await settle();
 ok(A.iso.part === 'section', 'Back returns from a run step to the part');
+// The last step opens a part itself: one Back returns to what was there, a part or the cutaway.
+const back = async () => { history.back(); await new Promise((r) => setTimeout(r, 300)); await settle(); };
+const lastStep = async () => { A.showPane('run'); [...document.querySelectorAll('#inspBody button.primary')].at(-1).click(); await settle(); };
+A.endInspect(); A.inspect('vessel'); await settle(); await lastStep();
+ok(A.iso.part === 'section' && A.iso.apart, 'the last step opens the winding from another part'); await back();
+ok(A.iso.part === 'vessel', 'Back returns from the last step to that part');
+A.endInspect(); A.select(null); A.applyLink('#cut=1'); A.homeView(); await settle(); const before = A.linkOf(); await lastStep(); await back();
+ok(!A.iso.part && A.state.cut && A.linkOf() === before, 'Back returns from the last step to the cutaway');
 A.endInspect(); A.applyLink('#cut=1'); await settle();
 ok(!A.linkOf().includes('hide='), 'a new link shows every part again');
 // The link beside the name opens both coils together, and the record of the coils offers no second button for it.

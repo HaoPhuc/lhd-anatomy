@@ -20,7 +20,7 @@ Interactive 3D anatomy of LHD, the Large Helical Device (NIFS, Toki, Japan). Liv
 | Data check, release mode | 9 sections passed, 0 warnings, 0 failures |
 | `npm run geometry` | 40 of 40 |
 | Parity | 76 of 76 |
-| Smoke, 13 scenarios | 193 passed, 0 failed, 0 warnings |
+| Smoke, 13 scenarios | 196 passed, 0 failed, 0 warnings |
 | Layout gate, 43 scenarios | 3718 of 3718 |
 | Packed offline copy | 51 of 51 |
 

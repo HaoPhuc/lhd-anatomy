@@ -70,14 +70,16 @@
     const q = new URLSearchParams({ cut: s.mode === 'cut' ? '1' : '0' });
     if (s.hide) q.set('hide', s.hide.join(','));
     if (!app.iso.context) q.set('ghost', '0');
-    // Back returns to the part that was open before the step.
-    history[app.iso.part || app.state.select ? 'pushState' : 'replaceState'](null, '', '#' + q);
+    if (s.inspect) q.set('part', s.inspect);
+    if (s.apart) q.set('apart', '1');
+    // A step that opens another part, or closes one, adds one entry to the history: Back returns to the view before it.
+    const moves = s.inspect ? app.iso.part !== s.inspect : app.iso.part || app.state.select;
+    app.endInspect();
+    history[moves ? 'pushState' : 'replaceState'](null, '', '#' + q);
     dispatchEvent(new PopStateEvent('popstate'));
-    app.setMode(s.mode || 'full');
+    if (!s.inspect) app.setMode(s.mode || 'full');
     app.setPlasma(s.plasma !== false);
-    if (!s.inspect) return app.homeView();
-    app.inspect(s.inspect);
-    if (s.apart) app.setApart(true);
+    if (!s.inspect) app.homeView();
   }
 
   root.MACHINE = {
