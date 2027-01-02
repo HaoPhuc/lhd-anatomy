@@ -50,4 +50,29 @@ const text = document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/scrip
 ok(!/WEST|SPM1|monoblock|Cadarache|RFX/.test(text), 'no text of another project is left');
 document.getElementById('tMachine').click(); await settle();
 ok(/Reference only/.test(document.getElementById('inspBody').textContent), 'the overview says Reference only');
+
+// Old links have no cut= when the view is the cutaway.
+A.endInspect(); A.setMode('full'); A.applyLink('#part=helical'); await settle(); A.endInspect(); await settle();
+ok(A.state.cut, 'a link without cut= opens in the cutaway');
+// The run guide: every step shows what data.js says, and the eyes and the link agree with it.
+for (const [i, s] of D.RUN.entries()) {
+  A.showPane('run'); [...document.querySelectorAll('#inspBody button.primary')][i].click(); await settle();
+  const hidden = (new URLSearchParams(A.linkOf().slice(1)).get('hide') || '').split(',').filter(Boolean).sort();
+  const want = (s.hide || []).slice().sort();
+  ok(JSON.stringify(hidden) === JSON.stringify(want) && A.state.cut === (s.mode === 'cut') && A.state.explode === (s.mode === 'explode') && A.state.plasma === (s.plasma !== false)
+    && (s.hide || []).every((id) => list(id).every((pc) => pc.children.every((m) => !m.visible)))
+    && (s.inspect ? A.iso.part === s.inspect && A.iso.apart === !!s.apart : !A.iso.part), `run step ${i + 1}: ${s.title}`);
+}
+// A step started from a part keeps that part in the history of the browser.
+A.endInspect(); A.inspect('section'); await settle(); A.showPane('run'); document.querySelector('#inspBody button.primary').click(); await settle();
+history.back(); await new Promise((r) => setTimeout(r, 300)); await settle();
+ok(A.iso.part === 'section', 'Back returns from a run step to the part');
+A.endInspect(); A.applyLink('#cut=1'); await settle();
+ok(!A.linkOf().includes('hide='), 'a new link shows every part again');
+// The link beside the name opens both coils together, and the record of the coils offers no second button for it.
+A.showPane('machine'); document.querySelector('#inspBody a.viewport-link').click(); await settle();
+ok(A.iso.part === 'helical' && !A.iso.focus && list('helical').every((pc) => pc.visible && !pc.userData.ghost), 'See the two coils opens both coils');
+A.endInspect(); A.select('helical'); await settle();
+ok(![...document.querySelectorAll('button.primary')].some((b) => b.textContent === D.EXAMPLE.button), 'the record of the coils has no second button');
+A.select(null); A.showPane('machine'); await settle();
 return out;

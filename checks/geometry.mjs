@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 console.warn = () => {};
-await import('../vendor/three.min.js').then((m) => { globalThis.THREE = m.Group ? m : m.default?.Group ? m.default : globalThis.THREE; });
+await import('../node_modules/@haophuc/fusion-anatomy-frame/site/frame/vendor/three.min.js').then((m) => { globalThis.THREE = m.Group ? m : m.default?.Group ? m.default : globalThis.THREE; });
 globalThis.window = globalThis;
 for (const f of ['../machine.js', '../data.js']) vm.runInThisContext(readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8'));
 const { build, D, law, section, boundary, hole, tangential } = globalThis.MachineGeometry, TAU = 2 * Math.PI, DEG = Math.PI / 180;

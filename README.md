@@ -1,8 +1,17 @@
 # LHD · Interactive anatomy
 
-An offline 3D study of the Large Helical Device (LHD), the heliotron of the National Institute for Fusion Science (NIFS) in Toki, Japan. Open **index.html** in a browser with WebGL. Keep the CSS files, `vendor/`, `data.js` and `machine.js` beside it. **LHD.html** is the same page in one file. Create it with `node checks/pack.mjs`.
+An offline 3D study of the Large Helical Device (LHD), the heliotron of the National Institute for Fusion Science (NIFS) in Toki, Japan.
 
-Nothing has to be installed. Links to sources need internet access. Hand input loads MediaPipe on demand and uses the camera locally. Voice input uses the speech service of the browser, which may send audio off the device. Both start only when you switch them on.
+The viewer is the shared package [fusion-anatomy-frame](https://github.com/HaoPhuc/fusion-anatomy-frame), pinned in `package.json`. This repository holds what makes LHD itself.
+
+```sh
+npm install
+npm run build
+```
+
+The build writes the site to `dist/`. Open `dist/index.html` in a browser with WebGL, or `dist/LHD.html`, the same page in one file.
+
+Links to sources need internet access. Hand input loads MediaPipe on demand and uses the camera locally. Voice input uses the speech service of the browser, which may send audio off the device. Both start only when you switch them on.
 
 Reference only. This model explains how the machine is built up. It is not a construction drawing and gives no operating or maintenance instructions.
 
@@ -98,13 +107,13 @@ Points to know when you use a number:
 
 | File | Content |
 | --- | --- |
-| `data.js` | Sources, values, part records, guide, Lawson chart, glossary, omissions |
+| `data.js` | Sources, values, part records, the page texts of LHD, run guide, Lawson chart, glossary, omissions |
 | `machine.js` | Geometry in centimetres, Z up |
-| `index.html` | Viewer: camera, drawing passes, interaction, links, test API `window.__app` |
-| `workspace.css`, `device.css`, `fonts.css` | Layout, adaptations, embedded Archivo and Red Hat Mono (OFL) |
-| `vendor/` | Three.js r160 with its MIT licence |
+| `config.js` | Scale, opening view, material key, overview drawing, plasma glow, what each Run guide step does, old links |
+| `machine.css`, `checks/machine.js` | Styles and tests only LHD needs |
+| `checks/geometry.mjs` | Geometry check without a browser |
+| `page/` | Title, icon and header mark |
 | `tools/` | Magnetic field of the coils, and the trace of the plasma boundary |
-| `checks/` | Data check, geometry check, browser checks, packer |
 | `hub/` | Entry and transparent pictures for the Fusion Anatomy Hub |
 
 ## Checks
@@ -112,29 +121,26 @@ Points to know when you use a number:
 You need Node 22 or newer and Chrome, Chromium or Edge. Run one browser suite at a time and do not edit files during a run.
 
 ```sh
-node checks/check-data.mjs data.js --cite-file index.html --release
-node checks/geometry.mjs
-node checks/check.mjs . checks/smoke.json out/smoke
-node checks/check.mjs . checks/parity.json out/parity
-node checks/gate/matrix.mjs --states checks/gate/states.json --links "#part=section&apart=1;#part=section&apart=1&step=2;#part=section&apart=1&sheets=block-h-m,coil-can;#hide=outerVessel&theme=dark;#explode=1;#install=kit;#install=section" > out/gate.json
-node checks/check.mjs . out/gate.json out/gate
-node checks/pack.mjs
-node checks/check.mjs . checks/offline.json out/offline
+npm run geometry
+npm run check
+npm run release
 ```
 
-`checks/geometry.mjs` needs no browser. It writes the winding law out again from the paper and compares both drawn coils with it. It also checks that no coil cuts through the vessel, that the plasma stays inside the vessel and turns with the coils, that nothing stands in a port, and that the main sizes printed on the page match the model.
+`npm run geometry` needs no browser. It writes the winding law out again from the paper and compares both drawn coils with it. It also checks that no coil cuts through the vessel, that the plasma stays inside the vessel and turns with the coils, that nothing stands in a port, and that the main sizes printed on the page match the model.
 
-`parity.json` tests the features that every machine of the hub shares. Its three files come from the hub's workbench, so do not edit them here.
+`check` covers the data, the features that every machine of the hub shares, the offline copy and the smoke tests with `checks/machine.js`. `release` adds the layout gate in the four themes and rejects draft values. Screenshots are written to `out/`.
 
-Set `CHECK_FLAGS=--use-angle=d3d11` on Windows to use the graphics card. In Windows PowerShell 5.1, write the matrix output with `| Out-File -Encoding ascii out/gate.json`. `node hub/render.mjs` makes the hub pictures again. It also needs Python with Pillow.
+Set `CHECK_FLAGS=--use-angle=d3d11` on Windows to use the graphics card.
+
+The pictures in `hub/` were made before the move to the package. `npx fusion-frame pictures lhd` makes new ones (it needs Python with Pillow), and names the two-coil picture `lhd-detail.webp` where `hub/hub-entry.json` still says `lhd-coils.webp`.
 
 ## Publish
 
-The folder is the site. Any static host works, also under a subfolder. There is no build command. Hand and voice input need HTTPS.
+`vercel.json` installs the pinned package, runs `npm run build` and serves `dist/`. Any static host can serve that folder, also under a subfolder. Hand and voice input need HTTPS.
 
 ## Credits
 
-Three.js: MIT. Archivo and Red Hat Mono: OFL. Details are in [THIRD-PARTY.md](THIRD-PARTY.md). This project is independent of NIFS.
+Three.js (MIT) and the Archivo and Red Hat Mono fonts (OFL) come with the frame package. Details are in [THIRD-PARTY.md](THIRD-PARTY.md). This project is independent of NIFS.
 
 <!-- fusion-anatomy-machines:start -->
 ## All Fusion Anatomy machines
